@@ -293,6 +293,13 @@ function chronology() {
     .join('')}</tbody></table></div></section>`
 }
 const networkMetrics = {
+  katago: {
+    uploaders: 'Distinct uploaders',
+    rows: 'Training data rows',
+    trainingGames: 'Training games',
+    ratingGames: 'Rating games',
+  },
+  grantnet: { machines: 'Active machines', threads: 'Threads', mnps: 'Million nodes per second' },
   leelachesszero: { players: 'Active user accounts', games: 'Games played' },
   folding: { cpus: 'CPUs', cores: 'CPU cores', amd: 'AMD GPUs', nvidia: 'NVIDIA GPUs' },
   gimps: {
@@ -304,7 +311,7 @@ const networkMetrics = {
 function networkPanel(p) {
   const checks = historyLog.map((h) => h.networks?.[p.id]).filter(Boolean)
   const d = checks.filter((x) => !x.error).at(-1)
-  return `<section><h2>${entry(p)} · ${p.id === 'leelachesszero' ? 'Last day' : '7-day activity'}</h2>
+  return `<section><h2>${entry(p)} · ${p.id === 'grantnet' ? 'Snapshot' : ['leelachesszero', 'katago'].includes(p.id) ? 'Last day' : '7-day activity'}</h2>
  <p>${checks.at(-1)?.error ? 'Latest daily check failed. ' : ''}${!d ? 'Awaiting a valid daily report.' : age(d.observed || d.time) > 36 ? 'Stale report' : 'Latest daily report'}</p>
  ${
    d
@@ -379,7 +386,7 @@ $('main').innerHTML =
         feed(events),
         finder,
         directory,
-        `<section><h2>Coverage</h2><p>${projects.length} selected records, including ${projects.filter((p) => p.monitor).length} monitored BOINC endpoints and three independent sources. ${observed.length} have readings under three hours old. This is a partial census. Campaigns and applications stay with their parent. Primary records link to project or institutional evidence for a specific event. Other dates from community directories remain provisional. Archived records may resume. The BOINC directory indicates listed support, not current activity.</p><p>Ready counts tasks available for dispatch, not remaining science. In progress counts dispatched tasks. Accounts and hosts may overlap. Unique volunteers and comparable global throughput are unknown. A failed check does not prove an outage.</p><p>Independent network activity uses separate source windows of one day (Leela) or seven days (GIMPS and Folding@home). Numbers from different networks are never added. Automated server reports have moderate confidence. Stale readings are excluded from totals. Project pages retain the last successful sample. Dates use UTC.</p><a href="projects.json">Directory JSON</a> · <a href="history.json">Observation log JSON</a> · <a href="https://github.com/tpeek/compute-atlas/issues/new">Submit a correction ↗</a></section>`,
+        `<section><h2>Coverage</h2><p>${projects.length} selected records, including ${projects.filter((p) => p.monitor).length} monitored BOINC endpoints and ${Object.keys(networkMetrics).length} independent sources. ${observed.length} have readings under three hours old. This is a partial census. Campaigns and applications stay with their parent. Primary records link to project or institutional evidence for a specific event. Other dates from community directories remain provisional. Archived records may resume. The BOINC directory indicates listed support, not current activity.</p><p>Ready counts tasks available for dispatch, not remaining science. In progress counts dispatched tasks. Accounts and hosts may overlap. Unique volunteers and comparable global throughput are unknown. A failed check does not prove an outage.</p><p>Independent network activity uses separate source windows of one day (Leela and KataGo) or seven days (GIMPS and Folding@home). Grantnet reports a snapshot at retrieval. Numbers from different networks are never added. Automated server reports have moderate confidence. Stale readings are excluded from totals. Project pages retain the last successful sample. Dates use UTC.</p><a href="projects.json">Directory JSON</a> · <a href="history.json">Observation log JSON</a> · <a href="https://github.com/tpeek/compute-atlas/issues/new">Submit a correction ↗</a></section>`,
       ][page])
 function update() {
   if ($('#rows')) {

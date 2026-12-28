@@ -26,3 +26,7 @@ At least once per 336 collection runs, retain the entire available PrimeNet char
 ## Event audit
 
 Each evidence entry in projects.json applies only to its named start, end or pause. Date strings retain the available precision. Record the review date, institution or project URL and a brief interpretation. The SkyNet and DreamLab launches have primary evidence while their ending years remain provisional. Docking reports the announced server retirement date. SETI distribution hibernation does not count as completion. The primary index is available under Historical Trends.
+
+## Independent engine projects
+
+[KataGo](https://katagotraining.org/) reports distinct uploaders, training rows and two types of games during the last 24 hours for kata1. [Grantnet](https://chess.grantnet.us/index/) supplies an instantaneous count of machines, threads and reported million nodes per second for one OpenBench installation. Both adapters run daily. Never combine node rates with floating-point performance, count individual engines as projects or infer volunteer identity across services. Neither adapter collects usernames.

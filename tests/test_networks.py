@@ -52,3 +52,19 @@ class Networks(unittest.TestCase):
         for invalid in (body+body,body.split('Users')[0],body.replace('Users: 0','Users: -1')):
             with self.assertRaises(ValueError):
                 prime_graph(invalid)
+
+    def test_katago(self):
+        from tools.networks import katago
+        body='This run is named kata1. In the last 24h, 1 distinct users have uploaded 1,000 rows of training data, 20 new training games, and 4 new rating games.'
+        self.assertEqual(katago(body),dict(rows=1000,uploaders=1,trainingGames=20,ratingGames=4))
+        for s in ('',body.replace('1,000','1,00'),body.replace('24h','week')):
+            with self.assertRaises(ValueError):
+                katago(s)
+
+    def test_openbench(self):
+        from tools.networks import openbench
+        body='OpenBench Testing Framework Active : 2 Machines / 8 Threads / 1.32 MNPS'
+        self.assertEqual(openbench(body),dict(machines=2,threads=8,mnps=1.32))
+        for s in ('',body.replace('2 Machines','10 Machines'),body.replace('MNPS','NPS')):
+            with self.assertRaises(ValueError):
+                openbench(s)
