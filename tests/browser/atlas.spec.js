@@ -50,3 +50,10 @@ test('historical values are keyboard reachable', async ({ page }) => {
   await region.focus()
   await expect(region).toBeFocused()
 })
+test('event evidence distinguishes sources within one project', async ({ page }) => {
+  await page.goto('/?id=dreamlab')
+  await expect(page.getByText('Primary source ↗')).toHaveCount(1)
+  await expect(page.getByText('Provisional date ↗')).toHaveCount(1)
+  await page.goto('/?id=seti')
+  await expect(page.locator('main')).toContainText('Distribution pause · 2020-03-31')
+})

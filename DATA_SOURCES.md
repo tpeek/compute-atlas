@@ -22,3 +22,7 @@ The networks object is sparse. Each source is attempted once per UTC date when h
 [PrimeNet daily charts](https://www.mersenne.org/primenet/graphs.php) expose dated SVG labels. The initial primenet.json contains 180 dates from July 1 through December 27, 2026. Use the source's daily TFLOP/s estimates and new user counts only. No values were inferred from pixels. New accounts do not measure active volunteers. Each daily update checks the most recent seven dates for revisions, recorded under primeDays with the run time in history.json. The latest report per date wins. Missing or malformed charts leave existing days untouched. The 180-day option applies only to the two daily measures. Archive dates are calendar dates, not real-time measurement timestamps.
 
 At least once per 336 collection runs, retain the entire available PrimeNet chart as a checkpoint so the 180-day view survives rotation of the hourly log.
+
+## Event audit
+
+Each evidence entry in projects.json applies only to its named start, end or pause. Date strings retain the available precision. Record the review date, institution or project URL and a brief interpretation. The SkyNet and DreamLab launches have primary evidence while their ending years remain provisional. Docking reports the announced server retirement date. SETI distribution hibernation does not count as completion. The primary index is available under Historical Trends.
