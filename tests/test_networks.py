@@ -36,3 +36,19 @@ class Networks(unittest.TestCase):
                         lambda: "2026-01-02T01:00:00+00:00")
         self.assertEqual(reports["folding"]["cpus"], 4)
         self.assertEqual(reports["gimps"]["accounts"], 2)
+
+    def test_leela(self):
+        from tools.networks import leela
+        self.assertEqual(leela('<h6>3 users in the last day have played 8 games</h6>'), dict(players=3,games=8))
+        with self.assertRaises(ValueError):
+            leela('<h6>8 games</h6>')
+
+    def test_daily_graph(self):
+        from tools.networks import prime_graph
+        body=('Compute power (TFLOP/s) New accounts per day '
+              '<title>2026-01-01\nTFLOP/s: 1,234</title>'
+              '<title>2026-01-01\nUsers: 0\nCPUs: 2</title>')
+        self.assertEqual(prime_graph(body)['2026-01-01'],dict(tflops=1234,newUsers=0))
+        for invalid in (body+body,body.split('Users')[0],body.replace('Users: 0','Users: -1')):
+            with self.assertRaises(ValueError):
+                prime_graph(invalid)

@@ -607,7 +607,8 @@
     "platform": "BOINC",
     "systems": [],
     "state": "Unknown",
-    "url": "https://minecraftathome.com/",
+    "url": "https://minecraftathome.com/minecrafthome/",
+    "monitor": true,
     "sponsor": "Independent",
     "start": 2020
   },

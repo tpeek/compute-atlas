@@ -1,5 +1,10 @@
+import { series } from './series.js'
+const query = new URLSearchParams(location.search)
+const full = query.get('view') === 'Historical Trends' || query.has('id')
 const [projects, historyLog, icons] = await Promise.all(
-  ['projects', 'history', 'icons'].map(async (id) => (await fetch(id + '.json')).json()),
+  ['projects', full ? 'history' : 'recent', 'icons'].map(async (id) =>
+    (await fetch(id + '.json')).json(),
+  ),
 )
 const $ = (s) => document.querySelector(s),
   icon = (k) => icons[k],
@@ -23,7 +28,7 @@ const symbols =
   'layout-dashboard folders activity cpu microscope chart-no-axes-combined trophy newspaper compass archive database'.split(
     ' ',
   )
-const params = new URLSearchParams(location.search),
+const params = query,
   project = projects.find((p) => p.id === params.get('id')),
   page = project ? 1 : Math.max(0, pages.indexOf(params.get('view')))
 const link = (i, label = pages[i]) => `<a href="?view=${encodeURIComponent(pages[i])}">${label}</a>`
@@ -179,19 +184,96 @@ function feed(list) {
     .join('')
 }
 
-function trend(p) {
-  return `<section><h2>Queue history</h2><p>Last 24 successful samples · tasks ready</p>${
-    p.samples
-      .slice(-24)
-      .reverse()
-      .map(
-        (d) =>
-          `<div class="row">${fmt(d.observed || d.time)} <meter aria-label="Ready" max="${Math.max(1, ...p.samples.map((x) => x.ready))}" value="${d.ready}"></meter> ${num(d.ready)}</div>`,
-      )
-      .join('') || 'No readings yet.'
-  }</section>`
+const queueMetrics = {
+  ready: 'Tasks ready',
+  running: 'Tasks in progress',
+  users: 'Accounts with recent credit',
+  hosts: 'Hosts with recent credit',
+  gflops: 'Reported GFLOPS',
+  validation: 'Awaiting validation',
+  assimilation: 'Awaiting assimilation',
+}
+const primeMetrics = { tflops: 'Estimated TFLOP/s', newUsers: 'New user accounts' }
+const primeDates =
+  page === 5 || project?.id === 'gimps' ? (await (await fetch('primenet.json')).json()).days : {}
+for (const row of historyLog) Object.assign(primeDates, row.primeDays)
+const dailyHistory = Object.entries(primeDates).map(([date, data]) => ({
+  networks: { gimps: { time: date + 'T00:00:00Z', ...data } },
+}))
+function measures(p) {
+  return p.id === 'gimps'
+    ? { ...primeMetrics, ...networkMetrics.gimps }
+    : networkMetrics[p.id] || queueMetrics
+}
+function trend(p, days = 7, key = 'ready') {
+  const independent = Boolean(networkMetrics[p.id])
+  const label = measures(p)[key]
+  const daily = key in primeMetrics
+  const timeLabel = (t) => (daily ? new Date(t).toISOString().slice(0, 10) : fmt(t))
+  const now = daily ? Math.floor(Date.now() / 86400000) * 86400000 : Date.now()
+  const { display, points, attempts, failures, change, available } = series(
+    daily ? dailyHistory : historyLog,
+    p.id,
+    key,
+    independent,
+    days,
+    now,
+  )
+  const max = Math.max(1, ...display.map(([, v]) => v))
+  const pct = change === null ? '—' : change.toFixed(1) + '%'
+  const title = independent ? 'Network history' : 'Queue history'
+  const availability =
+    available === null
+      ? ''
+      : ` · Positive queues · ${available} of ${points.length} (${((available * 100) / points.length).toFixed(1)}%)`
+  const chart = display
+    .map(([t, v]) => {
+      const x = 8 + 584 * (1 - (now - t) / (days * 86400000)),
+        y = 132 - (120 * v) / max
+      return `<g><title>${timeLabel(t)} · ${num(v)}</title><line x1="${x}" x2="${x}" y1="132" y2="${y}" stroke="var(--brand)" stroke-width="4"/><circle cx="${x}" cy="${y}" r="3.5" fill="var(--brand)"/></g>`
+    })
+    .join('')
+  return `<section><div class="row"><h2>${title} · ${label}</h2>${page === 5 ? entry(p) : '<a href="?view=Historical+Trends&amp;project=' + p.id + '">Explore trends →</a>'}</div>
+<p>Distinct readings · ${points.length}${daily ? ' · <a href="https://www.mersenne.org/primenet/graphs.php">PrimeNet daily reports ↗</a> · <a href="primenet.json">Original data</a>' : ` &nbsp; Failed checks · ${failures} of ${attempts}`}${availability}</p>
+${
+  display.length
+    ? `<div class="row"><span>Last value <b>${num(points.at(-1)[1])}</b></span><span>First to last <b>${pct}</b></span></div>
+${
+  display.length > 1
+    ? `<svg class="history" viewBox="0 0 600 144" role="img" aria-label="${label} over ${days} days. Values listed below."><path d="M8 12 H592 M8 72 H592 M8 132 H592" stroke="var(--line)"/>${chart}</svg>
+<div class="row"><span>${fmt(now - days * 86400000)}</span><span>${fmt(now)}</span></div>
+<p>${days === 1 ? 'Distinct observations' : 'Last reading per UTC day'} · peak shown ${num(Math.max(...display.map((x) => x[1])))}. Gaps indicate missing coverage. Percentages use all distinct readings, not elapsed time.</p>
+`
+    : '<p>Only one time point to show. The chart will appear when a second is available.</p>'
+}
+<div class="scroll readings" tabindex="0" role="region" aria-label="Historical readings"><table><thead><tr><th>Observation or retrieval</th><th>${label}</th></tr></thead><tbody>${display
+        .reverse()
+        .map(([t, v]) => `<tr><td>${timeLabel(t)}</td><td>${num(v)}</td></tr>`)
+        .join('')}</tbody></table></div>`
+    : 'No measurements in this window.'
+}</section>`
+}
+function chronology() {
+  const years = new Map()
+  for (const p of projects)
+    for (const k of ['start', 'end']) {
+      if (!p[k]) continue
+      if (!years.has(p[k])) years.set(p[k], { start: [], end: [] })
+      years.get(p[k])[k].push(p)
+    }
+  return `<section><h2>Reported launches and endings</h2><p>Partial historical register · years without records omitted. Select a project for its date source. Missing dates prevent a reliable active-project total.</p>
+<div class="scroll"><table><thead><tr><th>Year</th><th>Launches</th><th>Endings</th></tr></thead><tbody>${[
+    ...years,
+  ]
+    .sort(([a], [b]) => b - a)
+    .map(
+      ([y, row]) =>
+        `<tr><td>${y}</td>${[row.start, row.end].map((group) => `<td>${group.length ? '<b>' + group.length + '</b> · ' + group.map(entry).join(', ') : '—'}</td>`).join('')}</tr>`,
+    )
+    .join('')}</tbody></table></div></section>`
 }
 const networkMetrics = {
+  leelachesszero: { players: 'Active user accounts', games: 'Games played' },
   folding: { cpus: 'CPUs', cores: 'CPU cores', amd: 'AMD GPUs', nvidia: 'NVIDIA GPUs' },
   gimps: {
     accounts: 'Active user IDs',
@@ -202,7 +284,7 @@ const networkMetrics = {
 function networkPanel(p) {
   const checks = historyLog.map((h) => h.networks?.[p.id]).filter(Boolean)
   const d = checks.filter((x) => !x.error).at(-1)
-  return `<section><h2>${entry(p)} · 7-day activity</h2>
+  return `<section><h2>${entry(p)} · ${p.id === 'leelachesszero' ? 'Last day' : '7-day activity'}</h2>
  <p>${checks.at(-1)?.error ? 'Latest daily check failed. ' : ''}${!d ? 'Awaiting a valid daily report.' : age(d.observed || d.time) > 36 ? 'Stale report' : 'Latest daily report'}</p>
  ${
    d
@@ -227,7 +309,7 @@ function independent() {
 function detail(p) {
   let d = p.last
   return `<section><h2>${p.category} · ${p.platform}</h2><p>${p.summary}.<br>${p.sponsor || ''}</p><p>Lifecycle · ${p.state || 'Unknown'}<br>Listed support · ${p.systems.join(', ') || 'Unknown'}</p>${p.id === 'worldcommunitygrid' ? '<p>Campaigns include <a href="https://www.worldcommunitygrid.org/about_us/article.s?articleId=711">Help Stop TB</a> and <a href="https://worldcommunitygrid.org/research/cep2/researchers.s">Clean Energy Project 2</a>.</p>' : ''}<a href="${p.source}">Registry source ↗</a>${p.url ? ' · <a href="' + p.url + '">Project website ↗</a>' : ''}${p.start || p.end ? '<p>Reported launch · ' + (p.start || 'Unknown') + '<br>Reported end · ' + (p.end || 'Unknown') + ' · <a href="' + (p.dateSource || p.source) + '">Date source ↗</a></p>' : ''}${!p.state && p.platform === 'BOINC' ? '<p>To participate, <a href="https://boinc.berkeley.edu/download.php">install BOINC</a>, choose Add project and confirm current requirements on the project website.</p>' : ''}</section>
-${networkMetrics[p.id] ? networkPanel(p) : `<section><h2>Work status · ${status(p)}</h2>${d ? `<p>${d.observed ? 'Task data ' + fmt(d.observed) + ' · ' : ''}Retrieved ${fmt(d.time)}</p>${['Tasks ready', 'In progress', 'Accounts with recent credit', 'Hosts with recent credit', 'Reported GFLOPS (estimate)', 'Work units awaiting validation', 'Work units awaiting assimilation'].map((t, i) => `<div class="row">${t}<b>${num(d[['ready', 'running', 'users', 'hosts', 'gflops', 'validation', 'assimilation'][i]])}</b></div>`).join('')}<a href="${d.url}">Server report ↗</a>` : 'No validated sample.'}${typeof latest.results[p.id] === 'string' ? '<p>Latest check unsuccessful. Service availability unknown.</p>' : ''}</section>${trend(p)}`}${feed(events.filter((e) => e[1] === p.id))}`
+${networkMetrics[p.id] ? networkPanel(p) + trend(p, 30, Object.keys(measures(p))[0]) : `<section><h2>Work status · ${status(p)}</h2>${d ? `<p>${d.observed ? 'Task data ' + fmt(d.observed) + ' · ' : ''}Retrieved ${fmt(d.time)}</p>${['Tasks ready', 'In progress', 'Accounts with recent credit', 'Hosts with recent credit', 'Reported GFLOPS (estimate)', 'Work units awaiting validation', 'Work units awaiting assimilation'].map((t, i) => `<div class="row">${t}<b>${num(d[['ready', 'running', 'users', 'hosts', 'gflops', 'validation', 'assimilation'][i]])}</b></div>`).join('')}<a href="${d.url}">Server report ↗</a>` : 'No validated sample.'}${typeof latest.results[p.id] === 'string' ? '<p>Latest check unsuccessful. Service availability unknown.</p>' : ''}</section>${trend(p)}`}${feed(events.filter((e) => e[1] === p.id))}`
 }
 const directory = `<section>${filter}<div id="rows"></div></section>`
 const finder = `<section><h2>Hardware & interests</h2><p>Matches require a fresh positive queue and listed platform support. Check application, memory and deadline requirements before joining. GPU support can vary by OS.</p><div class="filters"><select aria-label="Platform" id="system">${opts([...new Set(projects.flatMap((p) => p.systems))])}</select><select id="interest" aria-label="Interest"><option value="">Any field</option>${opts(Object.keys(groups))}</select></div><div id="matches"></div></section><section><h2>Electricity estimate</h2><p>Use measured additional wall power per machine. These editable inputs are examples.</p><div class="filters">${['Computers', 'Watts', 'Hours / day', 'Price / kWh'].map((v, i) => `<label>${v}<input min="0" type="number" ${i === 2 ? 'max="24"' : ''} step="any" value="${[1, 100, 8, 0.15][i]}"></label>`).join('')}</div><output></output></section>`
@@ -258,12 +340,26 @@ $('main').innerHTML =
         independent() + cards() + directory,
         `<section><h2>Compute Need Index · Unrated</h2><p>No verified current resource requests are recorded. A high rating requires sustained work, operational readiness and a documented shortage. Queue size alone cannot establish urgency or marginal benefit.</p>${table(ready)}</section>`,
         feed(events.filter((e) => [2010, 2021].includes(e[0]))),
-        `<section><select id="which" aria-label="Project">${opts(projects.filter((p) => p.last).map((p) => p.name))}</select> <select id="days" aria-label="Time range">${opts(['7 days', '30 days', '90 days'])}</select></section><div id="plot"></div>`,
+        `<section><div class="filters"><label>Project <select id="which">${projects
+          .filter((p) => p.monitor || networkMetrics[p.id])
+          .map(
+            (p) =>
+              '<option value="' +
+              p.id +
+              '" ' +
+              (p.id === (params.get('project') || 'gimps') ? 'selected' : '') +
+              '>' +
+              p.name +
+              '</option>',
+          )
+          .join(
+            '',
+          )}</select></label><label>Metric <select id="metric"></select></label><label>Time range <select id="days"><option value="1">24 hours</option><option value="7">7 days</option><option value="30" selected>30 days</option><option value="90">90 days</option><option value="180">180 days</option></select></label></div></section><div id="plot"></div>${chronology()}`,
         feed(events.filter((e) => e[1] !== 'seti')),
         feed(events),
         finder,
         directory,
-        `<section><h2>Coverage</h2><p>${projects.length} selected records, including ${projects.filter((p) => p.monitor).length} monitored endpoints. ${observed.length} have readings under three hours old. This is a partial census. Campaigns and applications stay with their parent. Dates from the linked community directory are provisional. Archived records may resume. The BOINC directory indicates listed support, not current activity.</p><p>Ready counts tasks available for dispatch, not remaining science. In progress counts dispatched tasks. Accounts and hosts may overlap. Unique volunteers and comparable global throughput are unknown. A failed check does not prove an outage.</p><p>Independent network activity uses separate rolling seven-day reports. Numbers from different networks are never added. Automated server reports have moderate confidence. Stale readings are excluded from totals. Project pages retain the last successful sample. Dates use UTC.</p><a href="projects.json">Directory JSON</a> · <a href="history.json">Observation log JSON</a> · <a href="https://github.com/tpeek/compute-atlas/issues/new">Submit a correction ↗</a></section>`,
+        `<section><h2>Coverage</h2><p>${projects.length} selected records, including ${projects.filter((p) => p.monitor).length} monitored BOINC endpoints and three independent sources. ${observed.length} have readings under three hours old. This is a partial census. Campaigns and applications stay with their parent. Dates from the linked community directory are provisional. Archived records may resume. The BOINC directory indicates listed support, not current activity.</p><p>Ready counts tasks available for dispatch, not remaining science. In progress counts dispatched tasks. Accounts and hosts may overlap. Unique volunteers and comparable global throughput are unknown. A failed check does not prove an outage.</p><p>Independent network activity uses separate source windows of one day (Leela) or seven days (GIMPS and Folding@home). Numbers from different networks are never added. Automated server reports have moderate confidence. Stale readings are excluded from totals. Project pages retain the last successful sample. Dates use UTC.</p><a href="projects.json">Directory JSON</a> · <a href="history.json">Observation log JSON</a> · <a href="https://github.com/tpeek/compute-atlas/issues/new">Submit a correction ↗</a></section>`,
       ][page])
 function update() {
   if ($('#rows')) {
@@ -287,11 +383,18 @@ function update() {
     )
   }
   if ($('#plot')) {
-    const p = projects.find((p) => p.name === $('#which').value)
-    $('#plot').innerHTML = trend({
-      ...p,
-      samples: p.samples.filter((d) => age(d.time) < 24 * parseInt($('#days').value)),
-    })
+    const p = projects.find((p) => p.id === $('#which').value)
+    const metric = $('#metric')
+    if (metric.dataset.id !== p.id) {
+      metric.dataset.id = p.id
+      metric.innerHTML = Object.entries(measures(p))
+        .map(([k, t]) => '<option value="' + k + '">' + t + '</option>')
+        .join('')
+    }
+    const long = $('#days option[value="180"]')
+    long.disabled = !(metric.value in primeMetrics)
+    if (long.disabled && long.selected) $('#days').value = '90'
+    $('#plot').innerHTML = trend(p, Number($('#days').value), metric.value)
   }
   if ($('#matches')) {
     const list = ready.filter(

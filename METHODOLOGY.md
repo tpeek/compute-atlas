@@ -7,3 +7,9 @@ Each history array entry holds UTC run completion and results keyed by project i
 Freshness uses task time when present and retrieval otherwise, with a three-hour cutoff. Empty queues cannot establish closure. The last 2160 runs stay online and older snapshots remain in observations branch history. A failed full run leaves the deployment unchanged. No raw HTML is republished.
 
 Need remains unrated until sustained demand, reliable dispatch and a dated request establish a resource gap. Assess urgency and alternatives separately. Hardware filtering intersects directory support with fresh queues. It makes no performance prediction. Monthly energy equals additional watts times devices times daily hours times 30 divided by 1000. Cost uses the entered tariff.
+
+## Historical comparisons
+
+Choose a rolling 24-hour, 7-day, 30-day or 90-day window. UTC retrieval times determine attempts and failures. For charts, use the source observation timestamp when present and retrieval time otherwise. Keep the final report per timestamp and omit observations outside the window. Show all distinct readings over 24 hours and the final available reading per UTC date for longer ranges. No interpolation. A date without a report contributes no measurement.
+
+Availability is the fraction of distinct queue measurements above zero. It measures sampled availability, not uptime. First-to-last change is 100 times the difference divided by the first reading. It is undefined with fewer than two readings or a zero baseline. A seven-day network series contains overlapping windows. Never sum them. The year register reports known launch and ending dates only. Sparse dates cannot establish the number active in any year.

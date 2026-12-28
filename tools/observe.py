@@ -54,5 +54,17 @@ if __name__=='__main__':
     print(results)
     networks=daily(history,fetch,now)
     if not any(isinstance(v,dict) for v in results.values()) and not any('error' not in n for n in networks.values()): sys.exit('no valid observations')
-    history.append(dict(time=now(),results=results,networks=networks))
+    row=dict(time=now(),results=results,networks=networks)
+    if "gimps" in networks:
+        from networks import prime_graph, PRIME_GRAPH
+        try:
+            time.sleep(3)
+            days=prime_graph(fetch(PRIME_GRAPH))
+            # Keep full checkpoints within the rolling log even after the seed ages out.
+            checkpoint=any(len(h.get("primeDays",{})) >= 175 for h in history[-336:])
+            row["primeDays"]={k:days[k] for k in sorted(days)[-7:]} if checkpoint else days
+        except Exception as error:
+            row["primeError"]=type(error).__name__
+            print("PrimeNet daily archive", type(error).__name__)
+    history.append(row)
     f.write_text(json.dumps(history[-2160:]))

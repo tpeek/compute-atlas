@@ -39,6 +39,7 @@ jobs:
           tree=$(printf '100644 blob %s\thistory.json\n' "$blob" | git mktree)
           commit=$(git commit-tree "$tree" ${BASE:+-p "$BASE"} -m "Record hourly observation")
           git push origin "$commit:refs/heads/observations"
+      - run: python3 tools/recent.py
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf
         with:
           path: public

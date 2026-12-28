@@ -5,3 +5,11 @@
 3. Collect feeds and publication identifiers with human review of project attribution. Add dated resource requests and multidimensional evidence with adjustable weights.
 4. Validate application versions, architectures, deadlines and memory requirements before recommending device allocations.
 5. Test screen readers and physical devices, add correction intake, alerts, widgets and opt-in local contribution tracking.
+
+## Released foundations
+
+- Searchable archive, provisional dates and independent project records.
+- Separate Folding@home and PrimeNet daily collectors with per-source failure isolation.
+- Selected-window charts, sampled availability, paired changes, error counts and a year register.
+
+Next prioritize primary-source confirmation of historical dates, more non-BOINC endpoints, and monthly history partitions beyond the rolling window. Outstanding parts of the numbered items above remain open.
