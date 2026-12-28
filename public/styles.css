@@ -541,3 +541,20 @@ input {
 .filters label select {
   display: block;
 }
+
+.hardware {
+  color: var(--muted);
+  font-size: 0.72rem;
+  margin-top: 2px;
+}
+
+#matches h3 {
+  color: var(--ink);
+  margin: 24px 0 8px;
+  font-size: 0.95rem;
+}
+
+#finder-link {
+  display: inline-block;
+  margin-top: 4px;
+}

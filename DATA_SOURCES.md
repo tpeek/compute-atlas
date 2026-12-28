@@ -41,3 +41,9 @@ Download [archives.json](https://tpeek.github.io/compute-atlas/archives.json) or
 - [Leela Chess Zero](https://training.lczero.org/networks/?show_all=1) lists numbered networks. Count each identifier once across pages, preserving UTC dates. During pagination discard the earliest partial boundary and the current day. Only the index metadata is used.
 
 The job checks the publication archive weekly and the other series daily. On subsequent runs World Community Grid refreshes the newest page, Leela refreshes the newest complete dates on its first page, and KataGo and Folding refresh the full source. A long interruption could leave gaps beyond the newest page. Missing observations stay absent. Previously stored values survive invalid reports.
+
+## Processor preferences
+
+The December 28, 2026 BOINC directory snapshot supplies per-platform build descriptions. Classify a project as CPU only listed when a CPU build is listed and no GPU builds are listed anywhere. This is a catalog classification, not a performance claim or a guarantee about future applications. Project application records take precedence. For example, World Community Grid lists GPU builds in its own application catalog. Missing support remains unknown. The two Mac filters use explicit arm64-apple-darwin and Mac OS X 64-bit CPU records respectively, without inferring translation support. The generic Mac OS option includes older listings. A positive project queue may still lack compatible tasks. Hardware metadata is reviewed manually.
+
+BOINC Central now uses the same monitored status endpoint as other BOINC projects. LODA is excluded from recommendations following its shutdown announcement.
