@@ -1,3 +1,4 @@
+import { processor, typeNames, macNames, shortlist } from './hardware.js'
 import { archiveInfo, buckets, sourceChart } from './archive.js'
 import { series } from './series.js'
 const query = new URLSearchParams(location.search)
@@ -138,11 +139,17 @@ function charts() {
 }
 const status = (p) =>
   p.data ? (p.data.ready ? 'Available' : 'Empty') : p.last ? 'Stale' : p.state || 'Unknown'
-function table(list) {
-  return `<div class="scroll"><table><thead><tr>${['Project', 'Research field', 'Work / status', 'Tasks ready', 'In progress', 'Hosts¹'].map((t) => '<th>' + t + '</th>').join('')}</tr></thead><tbody>${list.map((p) => `<tr><td>${entry(p)}</td><td>${dot(colors[categories.findIndex(([c]) => c === p.category)])} ${p.category}</td><td><span class="pill ${p.data?.ready ? 'yes' : ''}">● ${status(p)}</span></td><td>${num(p.data?.ready)}</td><td>${num(p.data?.running)}</td><td>${num(p.data?.hosts)}</td></tr>`).join('')}</tbody></table></div><footer>¹ Computers with recent credit. A dash indicates unavailable data. ${list.length} projects shown.</footer>`
+function table(list, hardware = false) {
+  return `<div class="scroll"><table><thead><tr>${['Project', 'Research field', 'Work / status', 'Tasks ready', 'In progress', 'Hosts¹'].map((t) => '<th>' + t + '</th>').join('')}</tr></thead><tbody>${list.map((p) => `<tr><td>${entry(p)}${hardware ? '<div class="hardware">' + typeNames[processor(p)] + '</div>' : ''}</td><td>${dot(colors[categories.findIndex(([c]) => c === p.category)])} ${p.category}</td><td><span class="pill ${p.data?.ready ? 'yes' : ''}">● ${status(p)}</span></td><td>${num(p.data?.ready)}</td><td>${num(p.data?.running)}</td><td>${num(p.data?.hosts)}</td></tr>`).join('')}</tbody></table></div><footer>¹ Computers with recent credit. A dash indicates unavailable data. ${list.length} projects shown.</footer>`
 }
 const opts = (a) => a.map((v) => `<option>${v}</option>`).join('')
-const filter = `<div class="filters"><input type="search" placeholder="Search projects" aria-label="Search projects"><select id="platform" aria-label="Computing platform"><option value="">All platforms</option>${opts([...new Set(projects.map((p) => p.platform))])}</select><select id="field" aria-label="Research field"><option value="">All fields</option>${opts(categories.map(([c]) => c))}</select><select id="state" aria-label="Work status"><option value="">All statuses</option>${opts([...new Set(projects.map(status))])}</select><select id="sort" aria-label="Sort by">${opts(['Name', 'Tasks ready', 'In progress', 'Hosts'])}</select></div>`
+const filter = `<div class="filters"><input type="search" placeholder="Search projects" aria-label="Search projects"><select id="platform" aria-label="Computing platform"><option value="">All platforms</option>${opts([...new Set(projects.map((p) => p.platform))])}</select><select id="field" aria-label="Research field"><option value="">All fields</option>${opts(categories.map(([c]) => c))}</select><select id="processor" aria-label="Processor support"><option value="">All processors</option>${Object.entries(
+  typeNames,
+)
+  .map(([k, t]) => '<option value="' + k + '">' + t + '</option>')
+  .join(
+    '',
+  )}</select><select id="state" aria-label="Work status"><option value="">All statuses</option>${opts([...new Set(projects.map(status))])}</select><select id="sort" aria-label="Sort by">${opts(['Name', 'Tasks ready', 'In progress', 'Hosts'])}</select></div>`
 const events = [
   [
     2024,
@@ -346,13 +353,80 @@ function independent() {
   )
 }
 
+function hardwareNote(p) {
+  const h = p.hardware
+  if (!h) return '<p>Processor support unknown.</p>'
+  const builds = h.mac.map((code) => macNames[code]).join(', ')
+  return `<p><b>${typeNames[processor(p)]}</b> · <a href="${h.source || p.source}">Hardware source ↗</a> · Checked ${h.checked}<br>${builds ? 'CPU builds · ' + builds + '. ' : ''}${h.note || ''}</p>`
+}
+const preferences = ['any', 'prefer', 'only']
+const platforms = [...new Set(projects.flatMap((p) => p.systems))]
+const finderOptions = `<div class="filters"><label>Platform<select id="system"><option value="apple">Mac · Apple silicon</option><option value="intel">Mac · Intel 64-bit</option>${opts(platforms)}</select></label>
+<label>Project preference<select id="priority"><option value="prefer">Prefer CPU-only projects</option><option value="only">CPU only · hide alternatives</option><option value="any">All compatible projects</option></select></label>
+<label>Research field<select id="interest"><option value="">Any field</option>${opts(Object.keys(groups))}</select></label></div>
+<p id="explanation">CPU only means a CPU application is listed and no GPU application is listed on any platform. Project queues can include work for other devices.</p>
+<a id="finder-link">Link to these settings</a><div id="matches"></div>`
+function initialFinder() {
+  const system = $('#system'),
+    priority = $('#priority'),
+    interest = $('#interest')
+  const get = (k) => params.get(k) ?? localStorage.getItem('atlas.' + k)
+  const chosen = get('system')
+  system.value = [...Object.keys(macNames), ...platforms].includes(chosen) ? chosen : platforms[0]
+  const saved = get('priority')
+  priority.value = preferences.includes(saved)
+    ? saved
+    : system.value.includes('GPU')
+      ? 'any'
+      : 'prefer'
+  if (Object.hasOwn(groups, get('interest'))) interest.value = get('interest')
+  for (const control of [system, priority, interest])
+    control.addEventListener('change', () => {
+      for (const el of [system, priority, interest])
+        localStorage.setItem('atlas.' + el.id, el.value)
+      showMatches()
+      history.replaceState(null, '', $('#finder-link').href)
+    })
+}
+function showMatches() {
+  const system = $('#system').value,
+    interest = $('#interest').value
+  const gpu = system.includes('GPU')
+  const control = $('#priority')
+  control.disabled = gpu
+  const priority = gpu ? 'any' : control.value
+  const settings = new URLSearchParams({ view: pages[8], system, priority, interest })
+  $('#finder-link').href = '?' + settings
+  $('#explanation').textContent = gpu
+    ? 'Choose an operating system to prioritize CPU-only projects. GPU support varies by platform.'
+    : 'CPU only means a CPU build is listed and no GPU build is listed on any platform. A positive project queue does not guarantee tasks for your device.'
+  const groups = shortlist(projects, system, interest, priority)
+  function block(title, rows, empty) {
+    return `<h3>${title} · ${rows.length}</h3>${rows.length ? table(rows, true) : '<p>' + empty + '</p>'}`
+  }
+  const specific = priority !== 'any'
+  let content = block(
+    specific ? 'CPU only · work reported' : 'Work reported',
+    groups.available,
+    specific
+      ? 'No CPU-only match has a fresh positive queue.'
+      : 'No matching project has a fresh positive queue.',
+  )
+  if ([...groups.available, ...groups.waiting].some((p) => p.id === 'boinccentral'))
+    content +=
+      '<p>BOINC Central’s Universal Docker app requires Docker. Check image compatibility before joining.</p>'
+  if (groups.waiting.length) content += block('CPU only · no confirmed work', groups.waiting)
+  if (groups.alternatives.length) content += block('Other projects with work', groups.alternatives)
+  $('#matches').innerHTML = content
+}
+
 function detail(p) {
   let d = p.last
-  return `<section><h2>${p.category} · ${p.platform}</h2><p>${p.summary}.<br>${p.sponsor || ''}</p><p>Lifecycle · ${p.state || 'Unknown'}<br>Listed support · ${p.systems.join(', ') || 'Unknown'}</p>${p.id === 'worldcommunitygrid' ? '<p>Campaigns include <a href="https://www.worldcommunitygrid.org/about_us/article.s?articleId=711">Help Stop TB</a> and <a href="https://worldcommunitygrid.org/research/cep2/researchers.s">Clean Energy Project 2</a>.</p>' : ''}<a href="${p.source}">Registry source ↗</a>${p.url ? ' · <a href="' + p.url + '">Project website ↗</a>' : ''}${recordDates(p)}${archiveInfo[p.id] ? '<p>Historical records · ' + archiveLink(p) + '</p>' : ''}${!p.state && p.platform === 'BOINC' ? '<p>To participate, <a href="https://boinc.berkeley.edu/download.php">install BOINC</a>, choose Add project and confirm current requirements on the project website.</p>' : ''}</section>
+  return `<section><h2>${p.category} · ${p.platform}</h2><p>${p.summary}.<br>${p.sponsor || ''}</p><p>Lifecycle · ${p.state || 'Unknown'}<br>Listed support · ${p.systems.join(', ') || 'Unknown'}</p>${hardwareNote(p)}${p.id === 'worldcommunitygrid' ? '<p>Campaigns include <a href="https://www.worldcommunitygrid.org/about_us/article.s?articleId=711">Help Stop TB</a> and <a href="https://worldcommunitygrid.org/research/cep2/researchers.s">Clean Energy Project 2</a>.</p>' : ''}<a href="${p.source}">Registry source ↗</a>${p.url ? ' · <a href="' + p.url + '">Project website ↗</a>' : ''}${recordDates(p)}${archiveInfo[p.id] ? '<p>Historical records · ' + archiveLink(p) + '</p>' : ''}${!p.state && p.platform === 'BOINC' ? '<p>To participate, <a href="https://boinc.berkeley.edu/download.php">install BOINC</a>, choose Add project and confirm current requirements on the project website.</p>' : ''}</section>
 ${networkMetrics[p.id] ? networkPanel(p) + trend(p, 30, Object.keys(measures(p))[0]) : `<section><h2>Work status · ${status(p)}</h2>${d ? `<p>${d.observed ? 'Task data ' + fmt(d.observed) + ' · ' : ''}Retrieved ${fmt(d.time)}</p>${['Tasks ready', 'In progress', 'Accounts with recent credit', 'Hosts with recent credit', 'Reported GFLOPS (estimate)', 'Work units awaiting validation', 'Work units awaiting assimilation'].map((t, i) => `<div class="row">${t}<b>${num(d[['ready', 'running', 'users', 'hosts', 'gflops', 'validation', 'assimilation'][i]])}</b></div>`).join('')}<a href="${d.url}">Server report ↗</a>` : 'No validated sample.'}${typeof latest.results[p.id] === 'string' ? '<p>Latest check unsuccessful. Service availability unknown.</p>' : ''}</section>${trend(p)}`}${feed(events.filter((e) => e[1] === p.id))}`
 }
 const directory = `<section>${filter}<div id="rows"></div></section>`
-const finder = `<section><h2>Hardware & interests</h2><p>Matches require a fresh positive queue and listed platform support. Check application, memory and deadline requirements before joining. GPU support can vary by OS.</p><div class="filters"><select aria-label="Platform" id="system">${opts([...new Set(projects.flatMap((p) => p.systems))])}</select><select id="interest" aria-label="Interest"><option value="">Any field</option>${opts(Object.keys(groups))}</select></div><div id="matches"></div></section><section><h2>Electricity estimate</h2><p>Use measured additional wall power per machine. These editable inputs are examples.</p><div class="filters">${['Computers', 'Watts', 'Hours / day', 'Price / kWh'].map((v, i) => `<label>${v}<input min="0" type="number" ${i === 2 ? 'max="24"' : ''} step="any" value="${[1, 100, 8, 0.15][i]}"></label>`).join('')}</div><output></output></section>`
+const finder = `<section><h2>Hardware & interests</h2>${finderOptions}</section><section><h2>Electricity estimate</h2><p>Use measured additional wall power per machine. These editable inputs are examples.</p><div class="filters">${['Computers', 'Watts', 'Hours / day', 'Price / kWh'].map((v, i) => `<label>${v}<input min="0" type="number" ${i === 2 ? 'max="24"' : ''} step="any" value="${[1, 100, 8, 0.15][i]}"></label>`).join('')}</div><output></output></section>`
 const intro = [
   'A snapshot of volunteer computing worldwide.',
   'Browse documented projects across platforms.',
@@ -378,7 +452,7 @@ $('main').innerHTML =
           `<section class="panel"><div class="row"><h2>Project activity</h2>${link(1, 'All projects →')}</div>${table([...observed].sort((a, b) => b.data.running - a.data.running).slice(0, 6))}</section>`,
         directory,
         independent() + cards() + directory,
-        `<section><h2>Compute Need Index · Unrated</h2><p>No verified current resource requests are recorded. A high rating requires sustained work, operational readiness and a documented shortage. Queue size alone cannot establish urgency or marginal benefit.</p>${table(ready)}</section>`,
+        `<section><h2>Compute Need Index · Unrated</h2><p>No verified current resource requests are recorded. A high rating requires sustained work, operational readiness and a documented shortage. Queue size alone cannot establish urgency or marginal benefit.</p>${table(ready, true)}</section>`,
         feed(events.filter((e) => [2010, 2021].includes(e[0]))),
         `<section><h2>Historical data</h2><p>Source archives · ${projects
           .filter((p) => archiveInfo[p.id])
@@ -411,6 +485,7 @@ function update() {
         (page !== 2 || p.monitor) &&
         (page !== 9 || ['Archived', 'Completed', 'Paused'].includes(p.state)) &&
         (!$('#platform').value || p.platform === $('#platform').value) &&
+        (!$('#processor').value || processor(p) === $('#processor').value) &&
         (!$('#field').value || p.category === $('#field').value) &&
         (!$('#state').value || status(p) === $('#state').value) &&
         [p.name, p.summary, p.platform, p.sponsor]
@@ -423,6 +498,7 @@ function update() {
       list.sort((a, b) =>
         k ? (b.data?.[k] ?? -1) - (a.data?.[k] ?? -1) : a.name.localeCompare(b.name),
       ),
+      true,
     )
   }
   if ($('#plot')) {
@@ -459,12 +535,7 @@ function update() {
     $('#plot').innerHTML = trend(p, Number($('#days').value), metric.value)
   }
   if ($('#matches')) {
-    const list = ready.filter(
-      (p) =>
-        p.systems.includes($('#system').value) &&
-        (!$('#interest').value || p.category === $('#interest').value),
-    )
-    $('#matches').innerHTML = list.length ? table(list) : 'No verified matches in current samples.'
+    showMatches()
     const [n, w, h, r] = Array.from(document.querySelectorAll('input'), (el) => el.valueAsNumber)
     const energy = (n * w * h * 30) / 1000
     $('output').textContent =
@@ -473,5 +544,8 @@ function update() {
         : 'Check your inputs.'
   }
 }
+if ($('#matches')) initialFinder()
+if ($('#processor') && Object.hasOwn(typeNames, params.get('processor')))
+  $('#processor').value = params.get('processor')
 document.oninput = update
 update()

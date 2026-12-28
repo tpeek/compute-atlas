@@ -20,7 +20,8 @@
     "category": "Mathematics",
     "summary": "Search for pairs of amicable numbers",
     "platform": "BOINC",
-    "source": "https://boinc.berkeley.edu/projects.php"
+    "source": "https://boinc.berkeley.edu/projects.php",
+    "hardware": { "checked": "2026-12-28", "cpu": true, "gpu": true, "mac": ["apple", "intel"] }
   },
   {
     "name": "Asteroids@home",
@@ -44,7 +45,8 @@
     "platform": "BOINC",
     "source": "https://boinc.berkeley.edu/projects.php",
     "start": 2012,
-    "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635"
+    "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
+    "hardware": { "checked": "2026-12-28", "cpu": true, "gpu": true, "mac": ["apple", "intel"] }
   },
   {
     "name": "BOINC Central",
@@ -60,13 +62,20 @@
       "Podman/Docker"
     ],
     "id": "boinccentral",
-    "monitor": false,
+    "monitor": true,
     "category": "Multidisciplinary",
     "summary": "Share computing time across research teams",
     "platform": "BOINC",
     "source": "https://boinc.berkeley.edu/projects.php",
     "start": 2021,
-    "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635"
+    "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
+    "hardware": {
+      "checked": "2026-12-28",
+      "cpu": true,
+      "gpu": false,
+      "mac": ["apple", "intel"],
+      "note": "The Universal Docker application requires Docker. Confirm the available application and container image support your Mac."
+    }
   },
   {
     "name": "Climateprediction.net",
@@ -88,7 +97,8 @@
         "note": "The public launch preceded the move to BOINC.",
         "reviewed": "2026-12-28"
       }
-    }
+    },
+    "hardware": { "checked": "2026-12-28", "cpu": true, "gpu": false, "mac": [] }
   },
   {
     "name": "DENIS@Home",
@@ -102,7 +112,14 @@
     "platform": "BOINC",
     "source": "https://boinc.berkeley.edu/projects.php",
     "start": 2015,
-    "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635"
+    "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
+    "hardware": {
+      "checked": "2026-12-28",
+      "cpu": true,
+      "gpu": false,
+      "mac": ["apple", "intel"],
+      "source": "https://denis.usj.es/denisathome/apps.php"
+    }
   },
   {
     "name": "Einstein@home",
@@ -135,7 +152,8 @@
         "note": "The Albert Einstein Institute distinguishes launch from the earlier press announcement.",
         "reviewed": "2026-12-28"
       }
-    }
+    },
+    "hardware": { "checked": "2026-12-28", "cpu": true, "gpu": true, "mac": ["apple", "intel"] }
   },
   {
     "name": "Gaia@home",
@@ -149,7 +167,8 @@
     "platform": "BOINC",
     "source": "https://boinc.berkeley.edu/projects.php",
     "start": 2019,
-    "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635"
+    "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
+    "hardware": { "checked": "2026-12-28", "cpu": true, "gpu": false, "mac": [] }
   },
   {
     "name": "Gerasim@Home",
@@ -163,7 +182,8 @@
     "platform": "BOINC",
     "source": "https://boinc.berkeley.edu/projects.php",
     "start": 2007,
-    "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635"
+    "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
+    "hardware": { "checked": "2026-12-28", "cpu": true, "gpu": false, "mac": [] }
   },
   {
     "name": "GPUGrid.net",
@@ -175,7 +195,8 @@
     "category": "Biology",
     "summary": "Simulate protein dynamics",
     "platform": "BOINC",
-    "source": "https://boinc.berkeley.edu/projects.php"
+    "source": "https://boinc.berkeley.edu/projects.php",
+    "hardware": { "checked": "2026-12-28", "cpu": false, "gpu": true, "mac": [] }
   },
   {
     "name": "iThena",
@@ -187,7 +208,8 @@
     "category": "Computer science",
     "summary": "Map changes in internet topology",
     "platform": "BOINC",
-    "source": "https://boinc.berkeley.edu/projects.php"
+    "source": "https://boinc.berkeley.edu/projects.php",
+    "hardware": { "checked": "2026-12-28", "cpu": true, "gpu": false, "mac": [] }
   },
   {
     "name": "Kessler@home",
@@ -210,7 +232,8 @@
     "platform": "BOINC",
     "source": "https://boinc.berkeley.edu/projects.php",
     "start": 2026,
-    "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635"
+    "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
+    "hardware": { "checked": "2026-12-28", "cpu": true, "gpu": true, "mac": ["apple", "intel"] }
   },
   {
     "name": "LHC@home",
@@ -231,7 +254,14 @@
     "platform": "BOINC",
     "source": "https://boinc.berkeley.edu/projects.php",
     "start": 2004,
-    "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635"
+    "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
+    "hardware": {
+      "checked": "2026-12-28",
+      "cpu": true,
+      "gpu": true,
+      "mac": ["intel"],
+      "note": "Intel Mac builds list Docker or VirtualBox requirements."
+    }
   },
   {
     "name": "LODA",
@@ -239,11 +269,20 @@
     "sponsor": "Independent",
     "systems": ["Microsoft Windows", "Mac OS", "Linux on Intel", "Linux on ARM", "Raspberry Pi"],
     "id": "loda",
-    "monitor": true,
+    "monitor": false,
     "category": "Mathematics",
     "summary": "Find algorithms for integer sequences",
     "platform": "BOINC",
-    "source": "https://boinc.berkeley.edu/projects.php"
+    "source": "https://boinc.berkeley.edu/projects.php",
+    "hardware": {
+      "checked": "2026-12-28",
+      "cpu": true,
+      "gpu": false,
+      "mac": ["apple", "intel"],
+      "note": "The project announced its shutdown. Historical platform listings are retained.",
+      "source": "https://boinc.loda-lang.org/loda/forum_thread.php?id=156"
+    },
+    "state": "Archived"
   },
   {
     "name": "Milkyway@home",
@@ -257,7 +296,14 @@
     "platform": "BOINC",
     "source": "https://boinc.berkeley.edu/projects.php",
     "start": 2007,
-    "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635"
+    "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
+    "hardware": {
+      "checked": "2026-12-28",
+      "cpu": true,
+      "gpu": false,
+      "mac": [],
+      "source": "https://milkyway.cs.rpi.edu/milkyway/apps.php"
+    }
   },
   {
     "name": "Moo! Wrapper",
@@ -276,7 +322,8 @@
     "category": "Multidisciplinary",
     "summary": "Provide BOINC access to distributed.net",
     "platform": "BOINC",
-    "source": "https://boinc.berkeley.edu/projects.php"
+    "source": "https://boinc.berkeley.edu/projects.php",
+    "hardware": { "checked": "2026-12-28", "cpu": true, "gpu": true, "mac": ["intel"] }
   },
   {
     "name": "NFS@home",
@@ -295,7 +342,8 @@
     "category": "Mathematics",
     "summary": "Study large integer factorization",
     "platform": "BOINC",
-    "source": "https://boinc.berkeley.edu/projects.php"
+    "source": "https://boinc.berkeley.edu/projects.php",
+    "hardware": { "checked": "2026-12-28", "cpu": true, "gpu": true, "mac": ["apple", "intel"] }
   },
   {
     "name": "NumberFields@home",
@@ -320,7 +368,8 @@
     "platform": "BOINC",
     "source": "https://boinc.berkeley.edu/projects.php",
     "start": 2011,
-    "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635"
+    "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
+    "hardware": { "checked": "2026-12-28", "cpu": true, "gpu": true, "mac": ["apple", "intel"] }
   },
   {
     "name": "ODLK",
@@ -334,7 +383,8 @@
     "platform": "BOINC",
     "source": "https://boinc.berkeley.edu/projects.php",
     "start": 2017,
-    "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635"
+    "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
+    "hardware": { "checked": "2026-12-28", "cpu": true, "gpu": false, "mac": [] }
   },
   {
     "name": "ODLK1",
@@ -348,7 +398,8 @@
     "platform": "BOINC",
     "source": "https://boinc.berkeley.edu/projects.php",
     "start": 2017,
-    "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635"
+    "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
+    "hardware": { "checked": "2026-12-28", "cpu": true, "gpu": false, "mac": [] }
   },
   {
     "name": "PrimeGrid",
@@ -371,7 +422,8 @@
     "platform": "BOINC",
     "source": "https://boinc.berkeley.edu/projects.php",
     "start": 2005,
-    "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635"
+    "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
+    "hardware": { "checked": "2026-12-28", "cpu": true, "gpu": true, "mac": ["apple", "intel"] }
   },
   {
     "name": "RakeSearch",
@@ -385,7 +437,8 @@
     "platform": "BOINC",
     "source": "https://boinc.berkeley.edu/projects.php",
     "start": 2017,
-    "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635"
+    "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
+    "hardware": { "checked": "2026-12-28", "cpu": true, "gpu": false, "mac": [] }
   },
   {
     "name": "Ramanujan Machine",
@@ -397,7 +450,8 @@
     "category": "Mathematics",
     "summary": "Discover mathematical conjectures",
     "platform": "BOINC",
-    "source": "https://boinc.berkeley.edu/projects.php"
+    "source": "https://boinc.berkeley.edu/projects.php",
+    "hardware": { "checked": "2026-12-28", "cpu": true, "gpu": false, "mac": ["apple"] }
   },
   {
     "name": "RNA World",
@@ -411,7 +465,14 @@
     "platform": "BOINC",
     "source": "https://boinc.berkeley.edu/projects.php",
     "start": 2009,
-    "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635"
+    "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
+    "hardware": {
+      "checked": "2026-12-28",
+      "cpu": true,
+      "gpu": false,
+      "mac": ["intel"],
+      "note": "The listed Intel 64-bit Mac application uses VirtualBox."
+    }
   },
   {
     "name": "Rosetta@home",
@@ -433,7 +494,14 @@
     "platform": "BOINC",
     "source": "https://boinc.berkeley.edu/projects.php",
     "start": 2005,
-    "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635"
+    "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
+    "hardware": {
+      "checked": "2026-12-28",
+      "cpu": true,
+      "gpu": false,
+      "mac": ["intel"],
+      "source": "https://boinc.bakerlab.org/rosetta/apps.php"
+    }
   },
   {
     "name": "SIDock@home",
@@ -447,7 +515,8 @@
     "platform": "BOINC",
     "source": "https://boinc.berkeley.edu/projects.php",
     "start": 2020,
-    "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635"
+    "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
+    "hardware": { "checked": "2026-12-28", "cpu": true, "gpu": false, "mac": [] }
   },
   {
     "name": "SRBase",
@@ -470,7 +539,8 @@
     "platform": "BOINC",
     "source": "https://boinc.berkeley.edu/projects.php",
     "start": 2013,
-    "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635"
+    "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
+    "hardware": { "checked": "2026-12-28", "cpu": true, "gpu": true, "mac": ["intel"] }
   },
   {
     "name": "World Community Grid",
@@ -499,6 +569,14 @@
         "note": "The anniversary account dates the original IBM initiative.",
         "reviewed": "2026-12-28"
       }
+    },
+    "hardware": {
+      "checked": "2026-12-28",
+      "cpu": true,
+      "gpu": true,
+      "mac": ["intel"],
+      "source": "https://www.worldcommunitygrid.org/boinc/apps.php",
+      "note": "The application catalog lists GPU work for some campaigns. Availability varies by campaign."
     }
   },
   {
@@ -513,7 +591,8 @@
     "platform": "BOINC",
     "source": "https://boinc.berkeley.edu/projects.php",
     "start": 2011,
-    "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635"
+    "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
+    "hardware": { "checked": "2026-12-28", "cpu": true, "gpu": false, "mac": [] }
   },
   {
     "name": "Yoyo@home",
@@ -532,7 +611,8 @@
     "category": "Multidisciplinary",
     "summary": "Connect independent research applications to BOINC",
     "platform": "BOINC",
-    "source": "https://boinc.berkeley.edu/projects.php"
+    "source": "https://boinc.berkeley.edu/projects.php",
+    "hardware": { "checked": "2026-12-28", "cpu": true, "gpu": false, "mac": ["intel"] }
   },
   {
     "id": "folding",
