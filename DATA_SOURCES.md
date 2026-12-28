@@ -9,3 +9,10 @@ The curated timeline links research records, distributed.net announcements, Berk
 ## Historical register
 
 The [community list, revision 1393645635](https://en.wikipedia.org/w/index.php?oldid=1393645635) supplies provisional project names, affiliations, launch years and reported end years. Descriptions and classifications are editorial. Archived means recorded in the inactive section, without inferring cause or success. Year-only precision avoids reliance on questionable month and day order. Shared platforms, pilot servers and campaigns are excluded from the expansion. Missing official links remain absent.
+
+## Daily network reports
+
+- [Folding@home OS API](https://api.foldingathome.org/os?days=7) uses the documented seven-day client window. Sum CPUs, cores and GPUs by vendor across returned OS rows, preserving the original device definitions. Retrieval time only. See the [API schema](https://api.foldingathome.org/openapi-spec).
+- [GIMPS PrimeNet](https://www.mersenne.org/PrimeNet/) reports active IDs, computers and finished work over one, seven and thirty days. Extract the middle column and retain the UTC report timestamp. Infrastructure may include cloud hardware.
+
+The networks object is sparse. Each source is attempted once per UTC date when history is available. A failed check leaves the last good reading visible, marked stale after 36 hours. Source counts have moderate confidence and cannot be combined with BOINC host totals.
