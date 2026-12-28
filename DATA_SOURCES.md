@@ -57,3 +57,7 @@ BOINC Central now uses the same monitored status endpoint as other BOINC project
 ### Climateprediction.net
 
 [Oxford’s project history](https://climateprediction.net/history) distinguishes the full public launch on September 12, 2003 from earlier development and the later BOINC transition. The weekly [bibliography](https://climateprediction.net/publications) series counts citation paragraphs within each year, including background material and conference presentations. It retains the source’s year grouping and can include duplicate works. Do not combine these totals with normalized Folding@home titles.
+
+### Date precision
+
+The annual register filters each launch and ending independently. A project announcement can establish a year without establishing an exact day. Fishtest and Rosetta@home retain year precision. Universe@Home uses the year of the research ending, separate from server maintenance. The register excludes distribution pauses, which remain in the primary records table. Project entries link to the source for each reviewed date.

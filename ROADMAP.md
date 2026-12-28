@@ -21,3 +21,5 @@ The event evidence index, KataGo and Grantnet collectors, and four additional pr
 The registry now covers completed OGR searches for 24 through 28 marks. GIMPS discoveries and Oxford climate citations have separate weekly archives. Future reviews should distinguish cited background work from publications directly using volunteer runs and retain the original annual counts for comparison.
 
 Monthly run downloads and daily BOINC queue reports now cover retained runs. Next compare paired queue readings over equal windows and review source update frequencies before using comparisons for recommendations.
+
+Matched UTC queue comparisons and event-level source filters are live. Further work includes repeated-pair coverage over longer histories, and separating development, public registration and operations milestones when dates differ.

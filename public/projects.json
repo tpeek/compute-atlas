@@ -261,6 +261,14 @@
       "gpu": true,
       "mac": ["intel"],
       "note": "Intel Mac builds list Docker or VirtualBox requirements."
+    },
+    "evidence": {
+      "start": {
+        "date": "2004",
+        "url": "https://home.cern/cern-supports-european-year-of-volunteering-through-citizen-cyberscience-centre/",
+        "note": "CERN dates the original beam simulation project to 2004. Later experiments joined the platform separately.",
+        "reviewed": "2026-12-28"
+      }
     }
   },
   {
@@ -303,6 +311,14 @@
       "gpu": false,
       "mac": [],
       "source": "https://milkyway.cs.rpi.edu/milkyway/apps.php"
+    },
+    "evidence": {
+      "start": {
+        "date": "2007-11-09",
+        "url": "https://milkyway.cs.rpi.edu/milkyway/publications/SatellitesAndStreams_conference2015/LocatingDarkMatterWithMilkyway%40home.pdf",
+        "note": "The project team gives this start date in its 2015 conference presentation.",
+        "reviewed": "2026-12-28"
+      }
     }
   },
   {
@@ -423,7 +439,15 @@
     "source": "https://boinc.berkeley.edu/projects.php",
     "start": 2005,
     "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
-    "hardware": { "checked": "2026-12-28", "cpu": true, "gpu": true, "mac": ["apple", "intel"] }
+    "hardware": { "checked": "2026-12-28", "cpu": true, "gpu": true, "mac": ["apple", "intel"] },
+    "evidence": {
+      "start": {
+        "date": "2005-06-12",
+        "url": "https://www.primegrid.com/forum_thread.php?id=942&menu=top",
+        "note": "The project first opened registration as Message@Home. It adopted the PrimeGrid name that September.",
+        "reviewed": "2026-12-28"
+      }
+    }
   },
   {
     "name": "RakeSearch",
@@ -501,6 +525,14 @@
       "gpu": false,
       "mac": ["intel"],
       "source": "https://boinc.bakerlab.org/rosetta/apps.php"
+    },
+    "evidence": {
+      "start": {
+        "date": "2005",
+        "url": "https://www.engr.washington.edu/facresearch/highlights/cse_foldit.html",
+        "note": "The University of Washington dates the creation of Rosetta@home to 2005. It does not specify a registration date.",
+        "reviewed": "2026-12-28"
+      }
     }
   },
   {
@@ -741,7 +773,15 @@
     "state": "Unknown",
     "url": "https://tests.stockfishchess.org/",
     "sponsor": "Independent",
-    "start": 2013
+    "start": 2013,
+    "evidence": {
+      "start": {
+        "date": "2013",
+        "url": "https://stockfishchess.org/blog/2013/stockfish-3/",
+        "note": "The Stockfish 3 announcement in April describes the new community testing system already in use. The exact opening day is unspecified.",
+        "reviewed": "2026-12-28"
+      }
+    }
   },
   {
     "id": "leelachesszero",
@@ -1221,7 +1261,15 @@
     "state": "Archived",
     "sponsor": "Nicolaus Copernicus Astronomical Center of the Polish Academy of Sciences",
     "start": 2015,
-    "end": 2024
+    "end": 2024,
+    "evidence": {
+      "end": {
+        "date": "2024",
+        "url": "https://universeathome.pl/universe/old_news.php",
+        "note": "The team announced the end of research on November 11 after funding ended in August. Server maintenance continued.",
+        "reviewed": "2026-12-28"
+      }
+    }
   },
   {
     "id": "sztakidesktopgrid",
