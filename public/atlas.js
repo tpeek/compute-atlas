@@ -140,7 +140,7 @@ function charts() {
 const status = (p) =>
   p.data ? (p.data.ready ? 'Available' : 'Empty') : p.last ? 'Stale' : p.state || 'Unknown'
 function table(list, hardware = false) {
-  return `<div class="scroll"><table><thead><tr>${['Project', 'Research field', 'Work / status', 'Tasks ready', 'In progress', 'Hosts¹'].map((t) => '<th>' + t + '</th>').join('')}</tr></thead><tbody>${list.map((p) => `<tr><td>${entry(p)}${hardware ? '<div class="hardware">' + typeNames[processor(p)] + '</div>' : ''}</td><td>${dot(colors[categories.findIndex(([c]) => c === p.category)])} ${p.category}</td><td><span class="pill ${p.data?.ready ? 'yes' : ''}">● ${status(p)}</span></td><td>${num(p.data?.ready)}</td><td>${num(p.data?.running)}</td><td>${num(p.data?.hosts)}</td></tr>`).join('')}</tbody></table></div><footer>¹ Computers with recent credit. A dash indicates unavailable data. ${list.length} projects shown.</footer>`
+  return `<div class="scroll" tabindex="0" role="region" aria-label="Project activity"><table><thead><tr>${['Project', 'Research field', 'Work / status', 'Tasks ready', 'In progress', 'Hosts¹'].map((t) => '<th>' + t + '</th>').join('')}</tr></thead><tbody>${list.map((p) => `<tr><td>${entry(p)}${hardware ? '<div class="hardware">' + typeNames[processor(p)] + '</div>' : ''}</td><td>${dot(colors[categories.findIndex(([c]) => c === p.category)])} ${p.category}</td><td><span class="pill ${p.data?.ready ? 'yes' : ''}">● ${status(p)}</span></td><td>${num(p.data?.ready)}</td><td>${num(p.data?.running)}</td><td>${num(p.data?.hosts)}</td></tr>`).join('')}</tbody></table></div><footer>¹ Computers with recent credit. A dash indicates unavailable data. ${list.length} projects shown.</footer>`
 }
 const opts = (a) => a.map((v) => `<option>${v}</option>`).join('')
 const filter = `<div class="filters"><input type="search" placeholder="Search projects" aria-label="Search projects"><select id="platform" aria-label="Computing platform"><option value="">All platforms</option>${opts([...new Set(projects.map((p) => p.platform))])}</select><select id="field" aria-label="Research field"><option value="">All fields</option>${opts(categories.map(([c]) => c))}</select><select id="processor" aria-label="Processor support"><option value="">All processors</option>${Object.entries(
@@ -292,7 +292,7 @@ function evidenceIndex() {
   const rows = projects
     .flatMap((p) => Object.entries(p.evidence || {}).map(([key, e]) => ({ p, key, ...e })))
     .sort((a, b) => b.date.localeCompare(a.date))
-  return `<section><h2>Primary records · ${rows.length} events</h2><p>Dates retain the precision of the source. A distribution pause leaves the scientific project open.</p><div class="scroll"><table><thead><tr><th>Date</th><th>Project</th><th>Event</th></tr></thead><tbody>${rows.map((e) => `<tr><td>${e.date}</td><td>${entry(e.p)}</td><td><a href="${e.url}">${{ start: 'Launch', end: 'End', pause: 'Pause' }[e.key]} ↗</a></td></tr>`).join('')}</tbody></table></div></section>`
+  return `<section><h2>Primary records · ${rows.length} events</h2><p>Dates retain the precision of the source. A distribution pause leaves the scientific project open.</p><div class="scroll" tabindex="0" role="region" aria-label="Primary records"><table><thead><tr><th>Date</th><th>Project</th><th>Event</th></tr></thead><tbody>${rows.map((e) => `<tr><td>${e.date}</td><td>${entry(e.p)}</td><td><a href="${e.url}">${{ start: 'Launch', end: 'End', pause: 'Pause' }[e.key]} ↗</a></td></tr>`).join('')}</tbody></table></div></section>`
 }
 
 function chronology() {
@@ -304,7 +304,7 @@ function chronology() {
       years.get(p[k])[k].push(p)
     }
   return `<section><h2>Reported launches and endings</h2><p>Partial historical register · years without records omitted. Select a project for its date source. Missing dates prevent a reliable active-project total.</p>
-<div class="scroll"><table><thead><tr><th>Year</th><th>Launches</th><th>Endings</th></tr></thead><tbody>${[
+<div class="scroll" tabindex="0" role="region" aria-label="Annual milestones"><table><thead><tr><th>Year</th><th>Launches</th><th>Endings</th></tr></thead><tbody>${[
     ...years,
   ]
     .sort(([a], [b]) => b - a)
