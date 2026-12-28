@@ -63,7 +63,7 @@ and [roadmap](ROADMAP.md).
 
 ## Observatory operations
 
-[Public dashboard](https://tpeek.github.io/compute-atlas/) · [Source register](DATA_SOURCES.md) · [Definitions](METHODOLOGY.md) · [Backlog](ROADMAP.md)
+[Public dashboard](https://distributed-computing.tylerpeek.com/) · [Source register](DATA_SOURCES.md) · [Definitions](METHODOLOGY.md) · [Backlog](ROADMAP.md)
 
 The site uses the starter's native modules and static assets. Download projects.json and history.json relative to the live site for the registry and rolling log. Main contains a seed snapshot. Run `python3 tools/observe.py` with Python 3.11+ and curl to refresh locally, then `python3 -m unittest discover -s tests`. Use only reviewed registry data. Lucide and Inter licenses ship in public.
 
