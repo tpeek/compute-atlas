@@ -11,3 +11,10 @@ test('monthly power calculation', async ({ page }) => {
   await page.getByLabel('Watts').fill('200')
   await expect(page.locator('output')).toContainText('48.00 kWh')
 })
+test('archive filters and dates', async ({ page }) => {
+  await page.goto('/?view=Project+Archive')
+  await page.getByLabel('Computing platform').selectOption('Independent')
+  await page.getByRole('searchbox').fill('DreamLab')
+  await page.locator('tbody a').click()
+  await expect(page.locator('main')).toContainText('Reported end · 2025')
+})

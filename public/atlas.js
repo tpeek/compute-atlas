@@ -49,6 +49,10 @@ const colors = [
   '#ed7890',
   '#80b958',
   '#95a2b5',
+  '#a25394',
+  '#18839b',
+  '#df7640',
+  '#6e8942',
 ]
 const dot = (c) =>
   `<svg width="10" height="10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="${c}"/></svg>`
@@ -132,7 +136,7 @@ function table(list) {
   return `<div class="scroll"><table><thead><tr>${['Project', 'Research field', 'Work / status', 'Tasks ready', 'In progress', 'Hosts¹'].map((t) => '<th>' + t + '</th>').join('')}</tr></thead><tbody>${list.map((p) => `<tr><td>${entry(p)}</td><td>${dot(colors[categories.findIndex(([c]) => c === p.category)])} ${p.category}</td><td><span class="pill ${p.data?.ready ? 'yes' : ''}">● ${status(p)}</span></td><td>${num(p.data?.ready)}</td><td>${num(p.data?.running)}</td><td>${num(p.data?.hosts)}</td></tr>`).join('')}</tbody></table></div><footer>¹ Computers with recent credit. A dash indicates unavailable data. ${list.length} projects shown.</footer>`
 }
 const opts = (a) => a.map((v) => `<option>${v}</option>`).join('')
-const filter = `<div class="filters"><input type="search" placeholder="Search projects" aria-label="Search projects"><select id="field" aria-label="Research field"><option value="">All fields</option>${opts(categories.map(([c]) => c))}</select><select id="state" aria-label="Work status"><option value="">All statuses</option>${opts([...new Set(projects.map(status))])}</select><select id="sort" aria-label="Sort by">${opts(['Name', 'Tasks ready', 'In progress', 'Hosts'])}</select></div>`
+const filter = `<div class="filters"><input type="search" placeholder="Search projects" aria-label="Search projects"><select id="platform" aria-label="Computing platform"><option value="">All platforms</option>${opts([...new Set(projects.map((p) => p.platform))])}</select><select id="field" aria-label="Research field"><option value="">All fields</option>${opts(categories.map(([c]) => c))}</select><select id="state" aria-label="Work status"><option value="">All statuses</option>${opts([...new Set(projects.map(status))])}</select><select id="sort" aria-label="Sort by">${opts(['Name', 'Tasks ready', 'In progress', 'Hosts'])}</select></div>`
 const events = [
   [
     2024,
@@ -189,7 +193,7 @@ function trend(p) {
 }
 function detail(p) {
   let d = p.last
-  return `<section><h2>${p.category} · ${p.platform}</h2><p>${p.summary}.<br>${p.sponsor || ''}</p><p>Lifecycle · ${p.state || 'Unknown'}<br>Listed support · ${p.systems.join(', ') || 'Unknown'}</p>${p.id === 'worldcommunitygrid' ? '<p>Campaigns include <a href="https://www.worldcommunitygrid.org/about_us/article.s?articleId=711">Help Stop TB</a> and <a href="https://worldcommunitygrid.org/research/cep2/researchers.s">Clean Energy Project 2</a>.</p>' : ''}<a href="${p.source}">Registry source ↗</a> · <a href="${p.url}">Project website ↗</a>${!p.state && p.platform === 'BOINC' ? '<p>To participate, <a href="https://boinc.berkeley.edu/download.php">install BOINC</a>, choose Add project and confirm current requirements on the project website.</p>' : ''}</section>
+  return `<section><h2>${p.category} · ${p.platform}</h2><p>${p.summary}.<br>${p.sponsor || ''}</p><p>Lifecycle · ${p.state || 'Unknown'}<br>Listed support · ${p.systems.join(', ') || 'Unknown'}</p>${p.id === 'worldcommunitygrid' ? '<p>Campaigns include <a href="https://www.worldcommunitygrid.org/about_us/article.s?articleId=711">Help Stop TB</a> and <a href="https://worldcommunitygrid.org/research/cep2/researchers.s">Clean Energy Project 2</a>.</p>' : ''}<a href="${p.source}">Registry source ↗</a>${p.url ? ' · <a href="' + p.url + '">Project website ↗</a>' : ''}${p.start || p.end ? '<p>Reported launch · ' + (p.start || 'Unknown') + '<br>Reported end · ' + (p.end || 'Unknown') + ' · <a href="' + (p.dateSource || p.source) + '">Date source ↗</a></p>' : ''}${!p.state && p.platform === 'BOINC' ? '<p>To participate, <a href="https://boinc.berkeley.edu/download.php">install BOINC</a>, choose Add project and confirm current requirements on the project website.</p>' : ''}</section>
 <section><h2>Work status · ${status(p)}</h2>${d ? `<p>${d.observed ? 'Task data ' + fmt(d.observed) + ' · ' : ''}Retrieved ${fmt(d.time)}</p>${['Tasks ready', 'In progress', 'Accounts with recent credit', 'Hosts with recent credit', 'Reported GFLOPS (estimate)', 'Work units awaiting validation', 'Work units awaiting assimilation'].map((t, i) => `<div class="row">${t}<b>${num(d[['ready', 'running', 'users', 'hosts', 'gflops', 'validation', 'assimilation'][i]])}</b></div>`).join('')}<a href="${d.url}">Server report ↗</a>` : 'No validated sample.'}${typeof latest.results[p.id] === 'string' ? '<p>Latest check unsuccessful. Service availability unknown.</p>' : ''}</section>${trend(p)}${feed(events.filter((e) => e[1] === p.id))}`
 }
 const directory = `<section>${filter}<div id="rows"></div></section>`
@@ -204,7 +208,7 @@ const intro = [
   'Selected discoveries and completed searches.',
   'Curated project announcements and research reports.',
   'Find projects with work for your hardware.',
-  'Completed searches and suspended volunteer programs.',
+  'Historical listings include suspended and completed work. Archived means listed as inactive by a secondary source.',
   'Coverage, definitions and downloadable observations.',
 ]
 const title = project?.name || pages[page]
@@ -225,14 +229,16 @@ $('main').innerHTML =
         feed(events.filter((e) => e[1] !== 'seti')),
         feed(events),
         finder,
-        feed(events.filter((e) => e[1] === 'seti' || e[1].startsWith('ogr'))),
-        `<section><h2>Coverage</h2><p>${projects.length} selected records, including ${projects.filter((p) => p.monitor).length} monitored endpoints. ${observed.length} have readings under three hours old. This is a partial census. Campaigns and applications stay with their parent. The BOINC directory indicates listed support, not current activity.</p><p>Ready counts tasks available for dispatch, not remaining science. In progress counts dispatched tasks. Accounts and hosts may overlap. Unique volunteers and comparable global throughput are unknown. A failed check does not prove an outage.</p><p>Automated server reports have moderate confidence. Stale readings are excluded from totals. Project pages retain the last successful sample. Dates use UTC.</p><a href="projects.json">Directory JSON</a> · <a href="history.json">Observation log JSON</a> · <a href="https://github.com/tpeek/compute-atlas/issues/new">Submit a correction ↗</a></section>`,
+        directory,
+        `<section><h2>Coverage</h2><p>${projects.length} selected records, including ${projects.filter((p) => p.monitor).length} monitored endpoints. ${observed.length} have readings under three hours old. This is a partial census. Campaigns and applications stay with their parent. Dates from the linked community directory are provisional. Archived records may resume. The BOINC directory indicates listed support, not current activity.</p><p>Ready counts tasks available for dispatch, not remaining science. In progress counts dispatched tasks. Accounts and hosts may overlap. Unique volunteers and comparable global throughput are unknown. A failed check does not prove an outage.</p><p>Automated server reports have moderate confidence. Stale readings are excluded from totals. Project pages retain the last successful sample. Dates use UTC.</p><a href="projects.json">Directory JSON</a> · <a href="history.json">Observation log JSON</a> · <a href="https://github.com/tpeek/compute-atlas/issues/new">Submit a correction ↗</a></section>`,
       ][page])
 function update() {
   if ($('#rows')) {
     const list = projects.filter(
       (p) =>
         (page !== 2 || p.monitor) &&
+        (page !== 9 || ['Archived', 'Completed', 'Paused'].includes(p.state)) &&
+        (!$('#platform').value || p.platform === $('#platform').value) &&
         (!$('#field').value || p.category === $('#field').value) &&
         (!$('#state').value || status(p) === $('#state').value) &&
         [p.name, p.summary, p.platform, p.sponsor]

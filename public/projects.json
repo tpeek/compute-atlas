@@ -42,7 +42,9 @@
     "category": "Astronomy & space",
     "summary": "Model asteroid rotation and shape",
     "platform": "BOINC",
-    "source": "https://boinc.berkeley.edu/projects.php"
+    "source": "https://boinc.berkeley.edu/projects.php",
+    "start": 2012,
+    "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635"
   },
   {
     "name": "BOINC Central",
@@ -62,7 +64,9 @@
     "category": "Multidisciplinary",
     "summary": "Share computing time across research teams",
     "platform": "BOINC",
-    "source": "https://boinc.berkeley.edu/projects.php"
+    "source": "https://boinc.berkeley.edu/projects.php",
+    "start": 2021,
+    "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635"
   },
   {
     "name": "Climateprediction.net",
@@ -74,7 +78,9 @@
     "category": "Climate",
     "summary": "Test uncertainty in climate models",
     "platform": "BOINC",
-    "source": "https://boinc.berkeley.edu/projects.php"
+    "source": "https://boinc.berkeley.edu/projects.php",
+    "start": 2003,
+    "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635"
   },
   {
     "name": "DENIS@Home",
@@ -86,7 +92,9 @@
     "category": "Health & medicine",
     "summary": "Simulate the electrical activity of the heart",
     "platform": "BOINC",
-    "source": "https://boinc.berkeley.edu/projects.php"
+    "source": "https://boinc.berkeley.edu/projects.php",
+    "start": 2015,
+    "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635"
   },
   {
     "name": "Einstein@home",
@@ -109,19 +117,23 @@
     "category": "Astronomy & space",
     "summary": "Search telescope and detector data for pulsars",
     "platform": "BOINC",
-    "source": "https://boinc.berkeley.edu/projects.php"
+    "source": "https://boinc.berkeley.edu/projects.php",
+    "start": 2005,
+    "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635"
   },
   {
     "name": "Gaia@home",
     "url": "https://gaiaathome.eu/gaiaathome/",
-    "sponsor": "Adam Mickiewicz University in Pozna\u0144",
+    "sponsor": "Adam Mickiewicz University in Poznań",
     "systems": ["Microsoft Windows", "Linux on Intel", "Linux on ARM", "Raspberry Pi"],
     "id": "gaiahome",
     "monitor": true,
     "category": "Astronomy & space",
     "summary": "Infer asteroid shapes from brightness changes",
     "platform": "BOINC",
-    "source": "https://boinc.berkeley.edu/projects.php"
+    "source": "https://boinc.berkeley.edu/projects.php",
+    "start": 2019,
+    "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635"
   },
   {
     "name": "Gerasim@Home",
@@ -133,7 +145,9 @@
     "category": "Computer science",
     "summary": "Compare algorithms for parallel computing",
     "platform": "BOINC",
-    "source": "https://boinc.berkeley.edu/projects.php"
+    "source": "https://boinc.berkeley.edu/projects.php",
+    "start": 2007,
+    "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635"
   },
   {
     "name": "GPUGrid.net",
@@ -178,7 +192,9 @@
     "category": "Astronomy & space",
     "summary": "Model debris in low Earth orbit",
     "platform": "BOINC",
-    "source": "https://boinc.berkeley.edu/projects.php"
+    "source": "https://boinc.berkeley.edu/projects.php",
+    "start": 2026,
+    "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635"
   },
   {
     "name": "LHC@home",
@@ -197,7 +213,9 @@
     "category": "Particle physics",
     "summary": "Simulate experiments at the Large Hadron Collider",
     "platform": "BOINC",
-    "source": "https://boinc.berkeley.edu/projects.php"
+    "source": "https://boinc.berkeley.edu/projects.php",
+    "start": 2004,
+    "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635"
   },
   {
     "name": "LODA",
@@ -221,7 +239,9 @@
     "category": "Astronomy & space",
     "summary": "Map the three-dimensional structure of our galaxy",
     "platform": "BOINC",
-    "source": "https://boinc.berkeley.edu/projects.php"
+    "source": "https://boinc.berkeley.edu/projects.php",
+    "start": 2007,
+    "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635"
   },
   {
     "name": "Moo! Wrapper",
@@ -282,7 +302,9 @@
     "category": "Mathematics",
     "summary": "Catalogue number fields with specific properties",
     "platform": "BOINC",
-    "source": "https://boinc.berkeley.edu/projects.php"
+    "source": "https://boinc.berkeley.edu/projects.php",
+    "start": 2011,
+    "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635"
   },
   {
     "name": "ODLK",
@@ -294,7 +316,9 @@
     "category": "Mathematics",
     "summary": "Classify diagonal Latin squares",
     "platform": "BOINC",
-    "source": "https://boinc.berkeley.edu/projects.php"
+    "source": "https://boinc.berkeley.edu/projects.php",
+    "start": 2017,
+    "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635"
   },
   {
     "name": "ODLK1",
@@ -306,7 +330,9 @@
     "category": "Mathematics",
     "summary": "Expand the catalogue of diagonal Latin squares",
     "platform": "BOINC",
-    "source": "https://boinc.berkeley.edu/projects.php"
+    "source": "https://boinc.berkeley.edu/projects.php",
+    "start": 2017,
+    "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635"
   },
   {
     "name": "PrimeGrid",
@@ -327,7 +353,9 @@
     "category": "Mathematics",
     "summary": "Search for large prime numbers",
     "platform": "BOINC",
-    "source": "https://boinc.berkeley.edu/projects.php"
+    "source": "https://boinc.berkeley.edu/projects.php",
+    "start": 2005,
+    "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635"
   },
   {
     "name": "RakeSearch",
@@ -339,7 +367,9 @@
     "category": "Mathematics",
     "summary": "Investigate patterns in diagonal Latin squares",
     "platform": "BOINC",
-    "source": "https://boinc.berkeley.edu/projects.php"
+    "source": "https://boinc.berkeley.edu/projects.php",
+    "start": 2017,
+    "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635"
   },
   {
     "name": "Ramanujan Machine",
@@ -363,7 +393,9 @@
     "category": "Biology",
     "summary": "Study RNA structure and function",
     "platform": "BOINC",
-    "source": "https://boinc.berkeley.edu/projects.php"
+    "source": "https://boinc.berkeley.edu/projects.php",
+    "start": 2009,
+    "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635"
   },
   {
     "name": "Rosetta@home",
@@ -383,7 +415,9 @@
     "category": "Biology",
     "summary": "Predict three-dimensional protein structures",
     "platform": "BOINC",
-    "source": "https://boinc.berkeley.edu/projects.php"
+    "source": "https://boinc.berkeley.edu/projects.php",
+    "start": 2005,
+    "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635"
   },
   {
     "name": "SIDock@home",
@@ -395,7 +429,9 @@
     "category": "Health & medicine",
     "summary": "Screen drug candidates for COVID-19 research",
     "platform": "BOINC",
-    "source": "https://boinc.berkeley.edu/projects.php"
+    "source": "https://boinc.berkeley.edu/projects.php",
+    "start": 2020,
+    "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635"
   },
   {
     "name": "SRBase",
@@ -416,7 +452,9 @@
     "category": "Mathematics",
     "summary": "Investigate generalized prime conjectures",
     "platform": "BOINC",
-    "source": "https://boinc.berkeley.edu/projects.php"
+    "source": "https://boinc.berkeley.edu/projects.php",
+    "start": 2013,
+    "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635"
   },
   {
     "name": "World Community Grid",
@@ -435,7 +473,9 @@
     "category": "Health & medicine",
     "summary": "Coordinate humanitarian research across multiple campaigns",
     "platform": "BOINC",
-    "source": "https://boinc.berkeley.edu/projects.php"
+    "source": "https://boinc.berkeley.edu/projects.php",
+    "start": 2004,
+    "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635"
   },
   {
     "name": "YAFU",
@@ -447,7 +487,9 @@
     "category": "Mathematics",
     "summary": "Contribute to integer factorization tables",
     "platform": "BOINC",
-    "source": "https://boinc.berkeley.edu/projects.php"
+    "source": "https://boinc.berkeley.edu/projects.php",
+    "start": 2011,
+    "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635"
   },
   {
     "name": "Yoyo@home",
@@ -477,7 +519,9 @@
     "source": "https://foldingathome.org/science/folding",
     "platform": "Independent",
     "state": "Unknown",
-    "systems": []
+    "systems": [],
+    "start": 2000,
+    "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635"
   },
   {
     "id": "gimps",
@@ -488,7 +532,9 @@
     "source": "https://www.mersenne.org/?new=true",
     "platform": "Independent",
     "state": "Unknown",
-    "systems": []
+    "systems": [],
+    "start": 1996,
+    "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635"
   },
   {
     "id": "ogr25",
@@ -499,7 +545,8 @@
     "source": "https://www.distributed.net/News",
     "platform": "distributed.net",
     "state": "Completed",
-    "systems": []
+    "systems": [],
+    "end": 2008
   },
   {
     "id": "ogr27",
@@ -510,7 +557,8 @@
     "source": "https://www.distributed.net/News",
     "platform": "distributed.net",
     "state": "Completed",
-    "systems": []
+    "systems": [],
+    "end": 2014
   },
   {
     "id": "seti",
@@ -521,6 +569,492 @@
     "source": "https://setiathome.ssl.berkeley.edu/forum_thread.php?id=85267&postid=2035182",
     "platform": "BOINC",
     "state": "Paused",
-    "systems": []
+    "systems": [],
+    "start": 1999,
+    "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635"
+  },
+  {
+    "id": "fishtest",
+    "name": "Fishtest",
+    "summary": "Test proposed Stockfish chess engine changes",
+    "category": "Computer science",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
+    "platform": "Independent",
+    "systems": [],
+    "state": "Unknown",
+    "url": "https://tests.stockfishchess.org/",
+    "sponsor": "Independent",
+    "start": 2013
+  },
+  {
+    "id": "leelachesszero",
+    "name": "Leela Chess Zero",
+    "summary": "Train chess models through self-play",
+    "category": "Artificial intelligence",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
+    "platform": "Independent",
+    "systems": [],
+    "state": "Unknown",
+    "url": "https://lczero.org/",
+    "start": 2018
+  },
+  {
+    "id": "minecrafthome",
+    "name": "Minecraft@Home",
+    "summary": "Reconstruct game worlds from screenshot clues",
+    "category": "Computer science",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
+    "platform": "BOINC",
+    "systems": [],
+    "state": "Unknown",
+    "url": "https://minecraftathome.com/",
+    "sponsor": "Independent",
+    "start": 2020
+  },
+  {
+    "id": "spacioushome",
+    "name": "SPACIOUS@home",
+    "summary": "Process astronomical survey data",
+    "category": "Astronomy & space",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
+    "platform": "BOINC",
+    "systems": [],
+    "state": "Unknown",
+    "sponsor": "European Union (Horizon Europe)",
+    "start": 2024
+  },
+  {
+    "id": "tngrid",
+    "name": "TN-Grid",
+    "summary": "Investigate relationships between genes",
+    "category": "Biology",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
+    "platform": "BOINC",
+    "systems": [],
+    "state": "Unknown",
+    "start": 2014
+  },
+  {
+    "id": "uspexhome",
+    "name": "USPEX@Home",
+    "summary": "Predict the arrangement of atoms in crystals",
+    "category": "Physical sciences",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
+    "platform": "BOINC",
+    "systems": [],
+    "state": "Unknown",
+    "start": 2017
+  },
+  {
+    "id": "wuprophome",
+    "name": "WUProp@Home",
+    "summary": "Measure resource use across BOINC applications",
+    "category": "Computer science",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
+    "platform": "BOINC",
+    "systems": [],
+    "state": "Unknown",
+    "url": "https://wuprop.boinc-af.org/",
+    "sponsor": "Independent",
+    "start": 2010
+  },
+  {
+    "id": "abchome",
+    "name": "ABC@Home",
+    "summary": "Search for integer triples relevant to the abc conjecture",
+    "category": "Mathematics",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
+    "platform": "BOINC",
+    "systems": [],
+    "state": "Archived",
+    "sponsor": "Mathematical Institute of Leiden University, Kennislink",
+    "start": 2006,
+    "end": 2014
+  },
+  {
+    "id": "aquahome",
+    "name": "AQUA@home",
+    "summary": "Model quantum computer behavior",
+    "category": "Physical sciences",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
+    "platform": "BOINC",
+    "systems": [],
+    "state": "Archived",
+    "sponsor": "D-Wave Systems, Canada",
+    "start": 2008,
+    "end": 2011
+  },
+  {
+    "id": "boinctacc",
+    "name": "BOINC@TACC",
+    "summary": "Share research capacity across engineering and biology",
+    "category": "Multidisciplinary",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
+    "platform": "BOINC",
+    "systems": [],
+    "state": "Archived",
+    "sponsor": "Texas Advanced Computing Center",
+    "start": 2018,
+    "end": 2022
+  },
+  {
+    "id": "cashome",
+    "name": "CAS@home",
+    "summary": "Supply computing time to Chinese research teams",
+    "category": "Multidisciplinary",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
+    "platform": "BOINC",
+    "systems": [],
+    "state": "Archived",
+    "sponsor": "Chinese Academy of Sciences",
+    "start": 2010
+  },
+  {
+    "id": "chess960home",
+    "name": "Chess960@home",
+    "summary": "Analyze chess positions with randomized starting pieces",
+    "category": "Computer science",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
+    "platform": "BOINC",
+    "systems": [],
+    "state": "Archived",
+    "sponsor": "Independent",
+    "start": 2006
+  },
+  {
+    "id": "constellation",
+    "name": "Constellation",
+    "summary": "Model aerospace systems",
+    "category": "Engineering",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
+    "platform": "BOINC",
+    "systems": [],
+    "state": "Archived",
+    "sponsor": "Students at the University of Stuttgart, Germany"
+  },
+  {
+    "id": "cosmologyhome",
+    "name": "Cosmology@Home",
+    "summary": "Compare cosmological models with observations",
+    "category": "Astronomy & space",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
+    "platform": "BOINC",
+    "systems": [],
+    "state": "Archived",
+    "sponsor": "Institut d'Astrophysique de Paris",
+    "start": 2007,
+    "end": 2024
+  },
+  {
+    "id": "dimes",
+    "name": "DIMES",
+    "summary": "Trace how internet connections change over time",
+    "category": "Computer science",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
+    "platform": "Independent",
+    "systems": [],
+    "state": "Archived"
+  },
+  {
+    "id": "distributeddatamining",
+    "name": "DistributedDataMining",
+    "summary": "Evaluate methods for discovering patterns in data",
+    "category": "Computer science",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
+    "platform": "BOINC",
+    "systems": [],
+    "state": "Archived",
+    "start": 2010,
+    "end": 2018
+  },
+  {
+    "id": "dnahome",
+    "name": "DNA@home",
+    "summary": "Study regulation of gene expression",
+    "category": "Biology",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
+    "platform": "BOINC",
+    "systems": [],
+    "state": "Archived",
+    "sponsor": "Rensselaer Polytechnic Institute"
+  },
+  {
+    "id": "dockinghome",
+    "name": "Docking@Home",
+    "summary": "Model how small molecules bind to proteins",
+    "category": "Health & medicine",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
+    "platform": "BOINC",
+    "systems": [],
+    "state": "Archived",
+    "sponsor": "University of Delaware",
+    "start": 2006,
+    "end": 2014
+  },
+  {
+    "id": "dreamlab",
+    "name": "DreamLab",
+    "summary": "Use idle mobile devices for cancer research",
+    "category": "Health & medicine",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
+    "platform": "Independent",
+    "systems": [],
+    "state": "Archived",
+    "sponsor": "Garvan Institute of Medical Research, Australia",
+    "start": 2015,
+    "end": 2025
+  },
+  {
+    "id": "eon",
+    "name": "eOn",
+    "summary": "Track changes in atomic configurations",
+    "category": "Physical sciences",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
+    "platform": "BOINC",
+    "systems": [],
+    "state": "Archived",
+    "sponsor": "University of Texas at Austin"
+  },
+  {
+    "id": "genomehome",
+    "name": "Genome@home",
+    "summary": "Explore the relationship between genes and protein function",
+    "category": "Biology",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
+    "platform": "Independent",
+    "systems": [],
+    "state": "Archived",
+    "sponsor": "Stanford University",
+    "start": 2001,
+    "end": 2004
+  },
+  {
+    "id": "leidenclassical",
+    "name": "Leiden Classical",
+    "summary": "Teach mechanics through numerical experiments",
+    "category": "Physical sciences",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
+    "platform": "BOINC",
+    "systems": [],
+    "state": "Archived",
+    "sponsor": "Leiden University, the Netherlands",
+    "start": 2005,
+    "end": 2018
+  },
+  {
+    "id": "magnetismhome",
+    "name": "Magnetism@home",
+    "summary": "Simulate magnetic patterns",
+    "category": "Physical sciences",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
+    "platform": "BOINC",
+    "systems": [],
+    "state": "Archived",
+    "sponsor": "Donetsk Institute for Physics and Technology, Ukraine",
+    "start": 2008
+  },
+  {
+    "id": "malariacontrolproject",
+    "name": "Malaria Control Project",
+    "summary": "Compare interventions in malaria transmission models",
+    "category": "Health & medicine",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
+    "platform": "BOINC",
+    "systems": [],
+    "state": "Archived",
+    "sponsor": "Swiss Tropical Institute",
+    "start": 2006,
+    "end": 2016
+  },
+  {
+    "id": "mindmodelinghome",
+    "name": "MindModeling@Home",
+    "summary": "Simulate human cognition",
+    "category": "Computer science",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
+    "platform": "BOINC",
+    "systems": [],
+    "state": "Archived",
+    "sponsor": "University of Dayton Research Institute and Wright State University",
+    "start": 2007
+  },
+  {
+    "id": "mlchome",
+    "name": "MLC@Home",
+    "summary": "Investigate how machine learning models behave internally",
+    "category": "Artificial intelligence",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
+    "platform": "BOINC",
+    "systems": [],
+    "state": "Archived",
+    "sponsor": "University of Maryland, Baltimore County",
+    "start": 2020,
+    "end": 2022
+  },
+  {
+    "id": "orbithome",
+    "name": "orbit@home",
+    "summary": "Assess risks from near-Earth objects",
+    "category": "Astronomy & space",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
+    "platform": "BOINC",
+    "systems": [],
+    "state": "Archived",
+    "sponsor": "Planetary Science Institute",
+    "start": 2008,
+    "end": 2013
+  },
+  {
+    "id": "poemhome",
+    "name": "POEM@Home",
+    "summary": "Study folding and interactions of proteins",
+    "category": "Biology",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
+    "platform": "BOINC",
+    "systems": [],
+    "state": "Archived",
+    "sponsor": "University of Karlsruhe, Germany",
+    "start": 2007,
+    "end": 2016
+  },
+  {
+    "id": "predictorhome",
+    "name": "Predictor@home",
+    "summary": "Benchmark protein structure prediction methods",
+    "category": "Biology",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
+    "platform": "BOINC",
+    "systems": [],
+    "state": "Archived",
+    "sponsor": "The Scripps Research Institute",
+    "start": 2004
+  },
+  {
+    "id": "qmchome",
+    "name": "QMC@Home",
+    "summary": "Study molecular structure through quantum simulations",
+    "category": "Physical sciences",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
+    "platform": "BOINC",
+    "systems": [],
+    "state": "Archived",
+    "sponsor": "University of Münster, Germany",
+    "start": 2006,
+    "end": 2013
+  },
+  {
+    "id": "quakecatchernetwork",
+    "name": "Quake Catcher Network",
+    "summary": "Detect ground motion with distributed accelerometers",
+    "category": "Earth science",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
+    "platform": "BOINC",
+    "systems": [],
+    "state": "Archived",
+    "sponsor": "Stanford University",
+    "start": 2008,
+    "end": 2023
+  },
+  {
+    "id": "quchempediahome",
+    "name": "QuChemPedIA@home",
+    "summary": "Run computational chemistry calculations",
+    "category": "Physical sciences",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
+    "platform": "BOINC",
+    "systems": [],
+    "state": "Archived",
+    "sponsor": "Université Anger",
+    "start": 2019,
+    "end": 2022
+  },
+  {
+    "id": "simap",
+    "name": "SIMAP",
+    "summary": "Compare proteins across sequence databases",
+    "category": "Biology",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
+    "platform": "BOINC",
+    "systems": [],
+    "state": "Archived",
+    "sponsor": "University of Vienna",
+    "start": 2006,
+    "end": 2014
+  },
+  {
+    "id": "spinhengehome",
+    "name": "Spinhenge@home",
+    "summary": "Simulate molecular magnets",
+    "category": "Physical sciences",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
+    "platform": "BOINC",
+    "systems": [],
+    "state": "Archived",
+    "sponsor": "Bielefeld University of Applied Sciences",
+    "start": 2006,
+    "end": 2011
+  },
+  {
+    "id": "theskynet",
+    "name": "theSkyNet",
+    "summary": "Process radio telescope observations",
+    "category": "Astronomy & space",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
+    "platform": "BOINC",
+    "systems": [],
+    "state": "Archived",
+    "sponsor": "International Centre for Radio Astronomy Research",
+    "start": 2011,
+    "end": 2018
+  },
+  {
+    "id": "ufluidshome",
+    "name": "uFluids@Home",
+    "summary": "Model fluid behavior in small channels",
+    "category": "Engineering",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
+    "platform": "BOINC",
+    "systems": [],
+    "state": "Archived",
+    "sponsor": "Purdue University",
+    "start": 2005,
+    "end": 2010
+  },
+  {
+    "id": "universehome",
+    "name": "Universe@Home",
+    "summary": "Simulate stellar populations and their evolution",
+    "category": "Astronomy & space",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
+    "platform": "BOINC",
+    "systems": [],
+    "state": "Archived",
+    "sponsor": "Nicolaus Copernicus Astronomical Center of the Polish Academy of Sciences",
+    "start": 2015,
+    "end": 2024
+  },
+  {
+    "id": "sztakidesktopgrid",
+    "name": "SZTAKI Desktop Grid",
+    "summary": "Classify generalized binary number systems",
+    "category": "Mathematics",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
+    "platform": "BOINC",
+    "systems": [],
+    "state": "Archived",
+    "sponsor": "MTA SZTAKI Laboratory of Parallel and Distributed Systems, Hungary",
+    "start": 2005
+  },
+  {
+    "id": "tanpaku",
+    "name": "TANPAKU",
+    "summary": "Model protein folding",
+    "category": "Biology",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
+    "platform": "BOINC",
+    "systems": [],
+    "state": "Archived",
+    "sponsor": "Tokyo University of Science",
+    "start": 2005
   }
 ]
