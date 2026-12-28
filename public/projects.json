@@ -1159,5 +1159,34 @@
     "state": "Archived",
     "sponsor": "Tokyo University of Science",
     "start": 2005
+  },
+  {
+    "id": "katago",
+    "name": "KataGo",
+    "platform": "Independent",
+    "category": "Artificial intelligence",
+    "url": "https://katagotraining.org/",
+    "source": "https://katagotraining.org/",
+    "systems": [],
+    "start": 2020,
+    "summary": "Train a Go engine through distributed self-play and evaluation games",
+    "evidence": {
+      "start": {
+        "date": "2020-11-28",
+        "url": "https://katagotraining.org/",
+        "note": "Start of kata1, the first public distributed training run. Earlier engine development is excluded.",
+        "reviewed": "2026-12-28"
+      }
+    }
+  },
+  {
+    "id": "grantnet",
+    "name": "Grantnet OpenBench",
+    "platform": "OpenBench",
+    "category": "Computer science",
+    "url": "https://chess.grantnet.us/index/",
+    "source": "https://github.com/AndyGrant/OpenBench",
+    "systems": [],
+    "summary": "Test chess engine changes across the Grantnet volunteer worker pool. Other OpenBench installations are excluded"
   }
 ]

@@ -46,7 +46,35 @@ def leela(body):
     return dict(players=int(match[1]), games=int(match[2]))
 
 
+def katago(body):
+    text = ' '.join(re.sub('<[^>]+>', ' ', body).split())
+    match = re.search(r'In the last 24h, ([\d,]+) distinct users have uploaded ([\d,]+) rows of training data, ([\d,]+) new training games, and ([\d,]+) new rating games\.', text)
+    if not match or 'This run is named kata1' not in text:
+        raise ValueError("unknown training run")
+    values = []
+    for s in match.groups():
+        if not re.fullmatch(r'\d+|\d{1,3}(,\d{3})+', s):
+            raise ValueError("invalid grouping")
+        values.append(int(s.replace(',', '')))
+    if not values[0] and any(values[1:]):
+        raise ValueError("uploads without users")
+    return dict(zip(('uploaders','rows','trainingGames','ratingGames'),values))
+
+
+def openbench(body):
+    text = ' '.join(re.sub(r'<[^>]+>', ' ', body).split())
+    match = re.search(r'Active\s*:\s*(\d+) Machines? / (\d+) Threads? / (\d+(?:\.\d+)?) MNPS\b', text)
+    if not match or 'OpenBench Testing Framework' not in text:
+        raise ValueError("missing worker summary")
+    machines, threads, rate = int(match[1]), int(match[2]), float(match[3])
+    if threads < machines or (not machines and (threads or rate)) or not rate < float('inf'):
+        raise ValueError("inconsistent worker summary")
+    return dict(machines=machines,threads=threads,mnps=rate)
+
+
 SOURCES = {
+    "katago": ("https://katagotraining.org/", katago),
+    "grantnet": ("https://chess.grantnet.us/index/", openbench),
     "leelachesszero": ("https://training.lczero.org/", leela),
     "folding": ("https://api.foldingathome.org/os?days=7", folding),
     "gimps": ("https://www.mersenne.org/PrimeNet/", gimps),
