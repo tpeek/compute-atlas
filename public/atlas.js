@@ -1,4 +1,4 @@
-import { dailyReport } from './daily.js'
+import { dailyReport, comparison } from './daily.js'
 import { processor, typeNames, macNames, shortlist } from './hardware.js'
 import { annualArchive, archiveInfo, buckets, sourceChart } from './archive.js'
 import { series } from './series.js'
@@ -474,7 +474,14 @@ $('main').innerHTML =
           )
           .join(
             '',
-          )}</select></label><label>Metric <select id="metric"></select></label><label>Time range <select id="days"><option value="1">24 hours</option><option value="7">7 days</option><option value="30" selected>30 days</option><option value="90">90 days</option><option value="180">180 days</option></select></label><label id="period" hidden>Year <select id="year"></select></label></div></section><div id="plot"></div><section id="daily-report" hidden>
+          )}</select></label><label>Metric <select id="metric"></select></label><label>Time range <select id="days"><option value="1">24 hours</option><option value="7">7 days</option><option value="30" selected>30 days</option><option value="90">90 days</option><option value="180">180 days</option></select></label><label id="period" hidden>Year <select id="year"></select></label></div></section><div id="plot"></div><section id="comparison">
+<div class="row"><h2>Queue changes</h2><label>Compare periods <select><option value="1">1 hour</option><option value="6">6 hours</option><option value="24">1 day</option><option value="168">7 days</option><option value="720">30 days</option></select></label></div>
+<p>Average tasks ready in two consecutive periods ending at the last full hour of the rolling log. Each hour uses the latest eligible reading and must have a counterpart in the other period.</p>
+<p class="dates"></p><p role="status"></p>
+<div class="scroll" tabindex="0" role="region" aria-label="Queue changes by project" hidden>
+<table><thead><tr><th>Project</th><th>Matched hours</th><th>Earlier average</th><th>Later average</th><th>Change</th></tr></thead><tbody></tbody></table></div>
+<p>Missing hours are skipped. A dash means the earlier average was zero. These samples measure queue size, not processing speed.</p>
+</section><section id="daily-report" hidden>
 <h2>Daily queue report</h2>
 <p>Compare BOINC projects by UTC collection day. Work available counts distinct readings with tasks ready. It estimates neither hours of availability nor device compatibility.</p>
 <div class="filters"><label>Report month <select id="report-month"></select></label><label>Collection day <select id="report-day"></select></label><a download hidden>Download month (JSON)</a></div>
@@ -561,6 +568,7 @@ if ($('#processor') && Object.hasOwn(typeNames, params.get('processor')))
 document.oninput = update
 update()
 
+if ($('#comparison')) comparison($('#comparison'), historyLog, projects)
 const months = $('#months')
 if (months) {
   try {

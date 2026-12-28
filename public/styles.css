@@ -559,6 +559,11 @@ input {
   margin-top: 4px;
 }
 
+#comparison .row {
+  flex-wrap: wrap;
+}
+
+#comparison th:first-child,
 #daily-report th:first-child {
   position: sticky;
   left: 0;
