@@ -33,3 +33,13 @@ test('trends switch metric family and range', async ({ page }) => {
   await expect(page.locator('#plot h2')).toContainText('CPUs')
   await expect(page.locator('main')).toContainText('1996')
 })
+test('historical daily archive uses dated reports and switches windows', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-28T18:00:00Z'))
+  await page.goto('/?view=Historical+Trends')
+  await expect(page.locator('#plot h2')).toContainText('Estimated TFLOP/s')
+  await page.locator('#days').selectOption('180')
+  await expect(page.locator('#plot tbody tr')).toHaveCount(180)
+  await page.locator('#metric').selectOption('newUsers')
+  await expect(page.locator('#plot tbody tr').first()).toContainText('2026-12-27')
+  await expect(page.locator('#plot tbody tr').first()).toContainText('15')
+})

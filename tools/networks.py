@@ -67,3 +67,27 @@ def daily(history, fetch, now):
             data = {"error": "No valid response"}
         results[key] = dict(data, time=now(), url=url)
     return results
+
+
+PRIME_GRAPH = "https://www.mersenne.org/primenet/graphs.php"
+
+
+def prime_graph(body):
+    if "New accounts per day" not in body or "Compute power (TFLOP/s)" not in body:
+        raise ValueError("missing chart labels")
+    dates = {}
+    for text in re.findall(r"<title>(.*?)</title>", body, re.S):
+        parts = text.splitlines()
+        if len(parts) < 2:
+            continue
+        metric = {"TFLOP/s": "tflops", "Users": "newUsers"}.get(parts[1].partition(":")[0])
+        if not metric:
+            continue
+        day = datetime.strptime(parts[0], "%Y-%m-%d").date().isoformat()
+        amount = parts[1].partition(":")[2].strip()
+        if not re.fullmatch(r"\d+|\d{1,3}(,\d{3})+", amount) or metric in dates.setdefault(day, {}):
+            raise ValueError("invalid daily value")
+        dates[day][metric] = int(amount.replace(",", ""))
+    if not dates or any(len(row)!=2 for row in dates.values()):
+        raise ValueError("incomplete daily data")
+    return dates
