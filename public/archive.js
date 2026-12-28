@@ -1,4 +1,9 @@
+export const annualArchive = (id) => ['folding', 'climatepredictionnet'].includes(id)
 export const archiveInfo = {
+  climatepredictionnet: [
+    'Climate bibliography entries',
+    'One entry per citation in Oxford’s annual lists, including posters and background research before the September 2003 public launch. Counts may include repeated works and do not measure volunteer activity.',
+  ],
   gimps: [
     'Mersenne prime discoveries',
     'Discovery dates reported by GIMPS since its first find in 1996. Only dates with discoveries appear. These counts do not measure computing activity.',
@@ -22,6 +27,7 @@ export const archiveInfo = {
 }
 const format = (n) => n.toLocaleString('en-US')
 const sourceUrls = {
+  climatepredictionnet: 'https://climateprediction.net/publications',
   gimps: 'https://www.mersenne.org/various/history.php',
   worldcommunitygrid:
     'https://www.worldcommunitygrid.org/stat/viewGlobalHistory.do?numRecordsPerPage=365',
@@ -55,7 +61,7 @@ export function sourceChart(id, record, year) {
   const peak = Math.max(1, ...rows.map((r) => r.total))
   const sum = rows.reduce((a, r) => a + r.total, 0)
   const count = rows.reduce((a, r) => a + r.count, 0)
-  const annual = id === 'folding'
+  const annual = annualArchive(id)
   const dates = Object.keys(record.values)
     .filter((day) => /^\d{4}(-\d{2}-\d{2})?$/.test(day))
     .sort()

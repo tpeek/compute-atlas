@@ -1,5 +1,5 @@
 import { processor, typeNames, macNames, shortlist } from './hardware.js'
-import { archiveInfo, buckets, sourceChart } from './archive.js'
+import { annualArchive, archiveInfo, buckets, sourceChart } from './archive.js'
 import { series } from './series.js'
 const query = new URLSearchParams(location.search)
 const full = query.get('view') === 'Historical Trends' || query.has('id')
@@ -522,7 +522,7 @@ function update() {
       if (p.id === archiveId) $('#year').selectedIndex = years.indexOf(params.get('year')) + 1
     }
     $('#days').parentElement.hidden = metric.value === 'archive'
-    $('#period').hidden = metric.value !== 'archive' || p.id === 'folding'
+    $('#period').hidden = metric.value !== 'archive' || annualArchive(p.id)
     if (metric.value === 'archive') {
       $('#plot').innerHTML = sourceChart(
         p.id,
