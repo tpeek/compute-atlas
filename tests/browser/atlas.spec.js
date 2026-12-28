@@ -122,3 +122,11 @@ test('GIMPS discovery archive preserves daily activity controls', async ({ page 
   await page.locator('#metric').selectOption('newUsers')
   await expect(page.locator('#days')).toBeVisible()
 })
+test('climate citations retain annual precision and pre-launch context', async ({ page }) => {
+  await page.goto('/?view=Historical+Trends&archive=climatepredictionnet')
+  await expect(page.locator('#plot h2')).toHaveText('Climate bibliography entries')
+  await expect(page.locator('#plot')).toContainText('before the September 2003')
+  await expect(page.locator('#plot tbody tr').last()).toContainText('1999')
+  await expect(page.locator('#period')).toBeHidden()
+  await expect(page.locator('#days')).toBeHidden()
+})

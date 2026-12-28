@@ -2,7 +2,7 @@ from datetime import date, datetime, timezone
 import json
 from pathlib import Path
 import unittest
-from tools.archives import discoveries, restore, grid, publications, merge, kata, leela, refresh, SOURCES
+from tools.archives import climate, discoveries, restore, grid, publications, merge, kata, leela, refresh, SOURCES
 
 
 class Archives(unittest.TestCase):
@@ -52,3 +52,14 @@ class Archives(unittest.TestCase):
         for malformed in [row+row,row.replace('35th','36th'),row.replace('11-13','13-13')]:
             with self.assertRaises(ValueError):
                 discoveries(malformed)
+
+    def test_climate_citations(self):
+        heading='<a class="accordion-head">2020</a><div>'
+        block=heading+'<p><strong>A</strong> <strong>B</strong> Author</p></div>'
+        self.assertEqual(climate(block),{'2020':1})
+        for broken in [block+block,heading+'<p>changed layout</p></div>', '']:
+            with self.assertRaises(ValueError):
+                climate(broken)
+        seed={'values':{'2020':1,'2021':2}}
+        with self.assertRaises(ValueError):
+            merge('climatepredictionnet',seed,{'2021':5},'2026-12-28')

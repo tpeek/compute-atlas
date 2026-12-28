@@ -53,3 +53,7 @@ BOINC Central now uses the same monitored status endpoint as other BOINC project
 [GIMPS history](https://www.mersenne.org/various/history.php) supplies discovery dates beginning with the 35th known Mersenne prime. The weekly collector checks contiguous discovery numbers, groups by reported calendar date and preserves the previous archive on failure. Discovery order can differ from exponent order. PrimeNet activity remains separate.
 
 [distributed.net news](https://www.distributed.net/News) documents OGR-24 through OGR-28 completion and the start of OGR-25 distribution. The July 2000 restart refers to the broader effort and is excluded as an individual launch date.
+
+### Climateprediction.net
+
+[Oxford’s project history](https://climateprediction.net/history) distinguishes the full public launch on September 12, 2003 from earlier development and the later BOINC transition. The weekly [bibliography](https://climateprediction.net/publications) series counts citation paragraphs within each year, including background material and conference presentations. It retains the source’s year grouping and can include duplicate works. Do not combine these totals with normalized Folding@home titles.

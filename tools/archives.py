@@ -79,7 +79,25 @@ def restore(seed, stored):
     return {key: stored.get(key, record) for key, record in seed.items()}
 
 
+ANNUAL = {'folding', 'climatepredictionnet'}
+
+
+def climate(body):
+    years = {}
+    for year, section in re.findall(r'accordion-head">([0-9]{4})</a>(.*?)</div>', body, re.S):
+        # One citation per paragraph. A title can span multiple strong tags.
+        paragraphs = re.findall(r'<p>(.*?)</p>', section, re.S)
+        if (year in years or not paragraphs or section.count('<p') != len(paragraphs)
+                or any(not re.match(r'\s*<strong>[^<]+', p) for p in paragraphs)):
+            raise ValueError('unrecognized climate bibliography')
+        years[year] = len(paragraphs)
+    if not years:
+        raise ValueError('missing bibliography')
+    return years
+
+
 SOURCES = {
+    'climatepredictionnet': ('https://climateprediction.net/publications', climate),
     'gimps': ('https://www.mersenne.org/various/history.php', discoveries),
     'worldcommunitygrid': ('https://www.worldcommunitygrid.org/stat/viewGlobalHistory.do?numRecordsPerPage=365', grid),
     'katago': ('https://katagotraining.org/api/networks-for-elo/?run__name=kata1', kata),
@@ -89,12 +107,12 @@ SOURCES = {
 
 
 def merge(key, previous, data, stamp):
-    annual = key=='folding'
+    annual = key in ANNUAL
     rows = {day:n for day,n in data.items() if annual or day<stamp[:10]}
     if not rows or any(type(n) is not int or n<0 for n in rows.values()):
         raise ValueError('missing or invalid values')
     old = previous['values']
-    if key in ('folding','katago','gimps'):
+    if annual or key in ('katago','gimps'):
         if sum(rows.values()) < .95*sum(old.values()) or not set(old).issubset(rows):
             raise ValueError('incomplete collection')
     elif max(rows)<max(old) or len(rows)<5:
@@ -106,7 +124,7 @@ def refresh(archive, fetch, now):
     for key,(url,parse) in SOURCES.items():
         item=archive[key]
         last=datetime.fromisoformat(item.get('attempt',item['retrieved']))
-        if 'attempt' in item and now-last < timedelta(hours=168 if key in ('folding','gimps') else 24):
+        if 'attempt' in item and now-last < timedelta(hours=168 if key in ANNUAL or key == 'gimps' else 24):
             continue
         item['attempt']=now.isoformat()
         try:

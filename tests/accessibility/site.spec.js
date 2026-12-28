@@ -1,7 +1,11 @@
 import { test, expect } from '@playwright/test'
 import { AxeBuilder } from '@axe-core/playwright'
 import { pages } from '../pages.js'
-for (const path of [...pages, '/?view=Historical+Trends&archive=gimps']) {
+for (const path of [
+  ...pages,
+  '/?view=Historical+Trends&archive=gimps',
+  '/?view=Historical+Trends&archive=climatepredictionnet',
+]) {
   for (const colorScheme of ['light', 'dark']) {
     test(path + ' ' + colorScheme, async ({ page }, info) => {
       await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
