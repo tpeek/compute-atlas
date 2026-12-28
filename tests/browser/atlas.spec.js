@@ -173,3 +173,21 @@ test('queue comparison matches source hours and flags insufficient history', asy
   await expect(region).toBeHidden()
   await expect(page.locator('#comparison')).toContainText('No matching hours')
 })
+test('annual register filters individual events by evidence', async ({ page }) => {
+  await page.goto('/?view=Historical+Trends#milestones')
+  const register = page.getByRole('region', { name: 'Annual milestones' })
+  const universe = register.getByRole('link', { name: 'Universe@Home', exact: true })
+  await expect(universe).toHaveCount(2)
+  await page.getByLabel('Date source').selectOption('primary')
+  await expect(universe).toHaveCount(1)
+  await expect(
+    register.locator('tr').filter({ has: page.getByText('2024', { exact: true }) }),
+  ).toContainText('Universe@Home')
+  await page.getByLabel('Date source').selectOption('provisional')
+  await expect(universe).toHaveCount(1)
+  await expect(
+    register.locator('tr').filter({ has: page.getByText('2015', { exact: true }) }),
+  ).toContainText('Universe@Home')
+  await universe.click()
+  await expect(page.locator('main')).toContainText('Server maintenance continued')
+})

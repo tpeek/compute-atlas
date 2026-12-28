@@ -296,15 +296,21 @@ function evidenceIndex() {
   return `<section><h2>Primary records · ${rows.length} events</h2><p>Dates retain the precision of the source. A distribution pause leaves the scientific project open.</p><div class="scroll" tabindex="0" role="region" aria-label="Primary records"><table><thead><tr><th>Date</th><th>Project</th><th>Event</th></tr></thead><tbody>${rows.map((e) => `<tr><td>${e.date}</td><td>${entry(e.p)}</td><td><a href="${e.url}">${{ start: 'Launch', end: 'End', pause: 'Pause' }[e.key]} ↗</a></td></tr>`).join('')}</tbody></table></div></section>`
 }
 
-function chronology() {
+function chronology(source = 'all') {
+  let confirmed = 0,
+    provisional = 0
   const years = new Map()
   for (const p of projects)
     for (const k of ['start', 'end']) {
       if (!p[k]) continue
+      const primary = Boolean(p.evidence?.[k])
+      if (primary) confirmed++
+      else provisional++
+      if ((source === 'primary' && !primary) || (source === 'provisional' && primary)) continue
       if (!years.has(p[k])) years.set(p[k], { start: [], end: [] })
       years.get(p[k])[k].push(p)
     }
-  return `<section><h2>Reported launches and endings</h2><p>Partial historical register · years without records omitted. Select a project for its date source. Missing dates prevent a reliable active-project total.</p>
+  return `<p role="status">Showing ${source === 'primary' ? confirmed : source === 'provisional' ? provisional : confirmed + provisional} events · ${years.size} years</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Annual milestones"><table><thead><tr><th>Year</th><th>Launches</th><th>Endings</th></tr></thead><tbody>${[
     ...years,
   ]
@@ -313,7 +319,7 @@ function chronology() {
       ([y, row]) =>
         `<tr><td>${y}</td>${[row.start, row.end].map((group) => `<td>${group.length ? '<b>' + group.length + '</b> · ' + group.map(entry).join(', ') : '—'}</td>`).join('')}</tr>`,
     )
-    .join('')}</tbody></table></div></section>`
+    .join('')}</tbody></table></div>`
 }
 const networkMetrics = {
   katago: {
@@ -489,7 +495,10 @@ $('main').innerHTML =
 <div class="scroll" tabindex="0" role="region" aria-label="Daily queue readings" hidden>
 <table><thead><tr><th>Project</th><th>Work available</th><th>Min ready</th><th>Peak ready</th><th>Last ready</th><th>Failed checks</th><th>Excluded checks</th></tr></thead><tbody></tbody></table></div>
 <p>Failed checks count against all attempts. Excluded checks had invalid values, future timestamps or data at least three hours old. Repeated timestamps count once per day. A dash means no usable reading.</p>
-</section><section><h2>Observation downloads</h2><p>All projects by UTC collection month, including failed checks. Months can be partial. <a href="history.json" download>Latest 2,160 runs or fewer (JSON)</a></p><div id="months" class="filters">Loading monthly files…</div></section>${evidenceIndex()}${chronology()}`,
+</section><section><h2>Observation downloads</h2><p>All projects by UTC collection month, including failed checks. Months can be partial. <a href="history.json" download>Latest 2,160 runs or fewer (JSON)</a></p><div id="months" class="filters">Loading monthly files…</div></section>${evidenceIndex()}<section id="milestones"><h2>Reported launches and endings</h2>
+<p>Each date has its own source. A project can have a confirmed launch and a provisional end. Missing dates prevent a reliable count of active projects. Select a project to review its sources.</p>
+<label>Date source <select id="date-source"><option value="all">All dates</option><option value="primary">Primary sources</option><option value="provisional">Provisional dates</option></select></label>
+<div id="register">${chronology()}</div></section>`,
         feed(events.filter((e) => e[1] !== 'seti')),
         feed(events),
         finder,
@@ -565,6 +574,11 @@ function update() {
 if ($('#matches')) initialFinder()
 if ($('#processor') && Object.hasOwn(typeNames, params.get('processor')))
   $('#processor').value = params.get('processor')
+const dateSource = $('#date-source')
+if (dateSource)
+  dateSource.onchange = () => {
+    $('#register').innerHTML = chronology(dateSource.value)
+  }
 document.oninput = update
 update()
 
