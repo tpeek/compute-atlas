@@ -32,3 +32,47 @@ export function series(history, id, key, network, days, now = Date.now()) {
     display: days === 1 ? points : [...daily.values()],
   }
 }
+
+// Compare adjacent windows on matching source hours, never by collection count.
+export function pairedQueues(history, hours) {
+  const hour = 3600000
+  const end = Math.floor(Date.parse(history.at(-1)?.time) / hour)
+  const start = end - hours * 2
+  const projects = new Map()
+  for (const run of history) {
+    for (const [id, check] of Object.entries(run.results || {})) {
+      if (!Number.isSafeInteger(check?.ready) || check.ready < 0 || check.error) continue
+      const retrieved = Date.parse(check.time)
+      const time = Date.parse(check.observed || check.time)
+      const slot = Math.floor(time / hour)
+      if (!(slot >= start && slot < end && retrieved >= time && retrieved - time < 3 * hour))
+        continue
+      if (!projects.has(id)) projects.set(id, new Map())
+      const slots = projects.get(id)
+      const old = slots.get(slot)
+      if (!old || time > old.time || (time === old.time && retrieved > old.retrieved))
+        slots.set(slot, { time, retrieved, ready: check.ready })
+    }
+  }
+  const rows = new Map()
+  for (const [id, slots] of projects) {
+    let count = 0,
+      before = 0,
+      after = 0
+    for (const [slot, reading] of slots) {
+      const next = slots.get(slot + hours)
+      if (slot >= end - hours || !next) continue
+      count++
+      before += reading.ready
+      after += next.ready
+    }
+    if (count)
+      rows.set(id, {
+        count,
+        before: before / count,
+        after: after / count,
+        change: before ? ((after - before) * 100) / before : null,
+      })
+  }
+  return { start: start * hour, middle: (end - hours) * hour, end: end * hour, rows }
+}

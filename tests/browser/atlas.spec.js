@@ -158,3 +158,18 @@ test('daily queues distinguish empty, failed and repeated readings', async ({ pa
   await expect(page.locator('#daily-report')).toContainText('Daily report unavailable')
   await expect(page.locator('#months a').first()).toBeVisible()
 })
+test('queue comparison matches source hours and flags insufficient history', async ({ page }) => {
+  await page.route('**/history.json', async (route) => {
+    const data = await (await route.fetch()).json()
+    const stamp = '2026-12-28T17:45:00Z'
+    data.unshift({ time: stamp, results: { gaiahome: { time: stamp, ready: 679, running: 0 } } })
+    await route.fulfill({ json: data })
+  })
+  await page.goto('/?view=Historical+Trends')
+  const region = page.getByRole('region', { name: 'Queue changes by project' })
+  await expect(region).toContainText('Gaia@home')
+  await expect(region).toContainText('+100.0%')
+  await page.getByLabel('Compare periods').selectOption('720')
+  await expect(region).toBeHidden()
+  await expect(page.locator('#comparison')).toContainText('No matching hours')
+})

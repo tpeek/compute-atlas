@@ -1,3 +1,5 @@
+import { pairedQueues } from './series.js'
+
 function share(top, total) {
   return total ? top + ' of ' + total + ' (' + ((100 * top) / total).toFixed(1) + '%)' : '—'
 }
@@ -75,4 +77,48 @@ export function dailyReport(root, months, projects) {
   select.onchange = load
   root.hidden = false
   load()
+}
+
+export function comparison(root, history, projects) {
+  const select = root.querySelector('select')
+  const body = root.querySelector('tbody')
+  const number = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 })
+  const label = (time) => new Date(time).toISOString().slice(0, 13).replace('T', ' ') + ':00'
+  function draw() {
+    const hours = Number(select.value)
+    const { start, middle, end, rows } = pairedQueues(history, hours)
+    if (!Number.isFinite(end)) return
+    root.querySelector('.dates').textContent =
+      'UTC · ' +
+      label(start) +
+      ' to ' +
+      label(middle) +
+      ' vs. ' +
+      label(middle) +
+      ' to ' +
+      label(end)
+    body.replaceChildren()
+    for (const project of projects) {
+      const pair = rows.get(project.id)
+      if (!pair) continue
+      const row = body.insertRow()
+      const name = document.createElement('th')
+      name.scope = 'row'
+      name.textContent = project.name
+      row.append(name)
+      row.insertCell().textContent = pair.count + ' of ' + number.format(hours)
+      row.insertCell().textContent = number.format(pair.before)
+      row.insertCell().textContent = number.format(pair.after)
+      row.insertCell().textContent =
+        pair.change === null ? '—' : (pair.change > 0 ? '+' : '') + pair.change.toFixed(1) + '%'
+    }
+    root.querySelector('.scroll').hidden = !body.rows.length
+    root.querySelector('[role=status]').textContent = body.rows.length
+      ? body.rows.length +
+        (body.rows.length === 1 ? ' project has' : ' projects have') +
+        ' matching hours. Only matched readings contribute to both averages.'
+      : 'No matching hours in these windows. Try a shorter period or check back after more reports arrive.'
+  }
+  select.onchange = draw
+  draw()
 }
