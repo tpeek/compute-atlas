@@ -130,3 +130,16 @@ test('climate citations retain annual precision and pre-launch context', async (
   await expect(page.locator('#period')).toBeHidden()
   await expect(page.locator('#days')).toBeHidden()
 })
+test('observation downloads list the archived runs and survive a missing index', async ({
+  page,
+}) => {
+  await page.goto('/?view=Historical+Trends')
+  const link = page.locator('#months a').first()
+  const response = await page.request.get(new URL(await link.getAttribute('href'), page.url()).href)
+  const runs = await response.json()
+  await expect(link).toContainText(runs.length + ' run')
+  await page.route('**/months/index.json', (route) => route.abort())
+  await page.reload()
+  await expect(page.locator('#months')).toContainText('Monthly files unavailable')
+  await expect(page.locator('#plot h2')).toBeVisible()
+})

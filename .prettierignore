@@ -6,3 +6,4 @@ coverage
 public/history.json
 public/recent.json
 public/archives.json
+public/months/
