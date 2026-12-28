@@ -30,3 +30,14 @@ Each evidence entry in projects.json applies only to its named start, end or pau
 ## Independent engine projects
 
 [KataGo](https://katagotraining.org/) reports distinct uploaders, training rows and two types of games during the last 24 hours for kata1. [Grantnet](https://chess.grantnet.us/index/) supplies an instantaneous count of machines, threads and reported million nodes per second for one OpenBench installation. Both adapters run daily. Never combine node rates with floating-point performance, count individual engines as projects or infer volunteer identity across services. Neither adapter collects usernames.
+
+## Source archives
+
+Download [archives.json](https://tpeek.github.io/compute-atlas/archives.json) or open [historical trends](https://tpeek.github.io/compute-atlas/?view=Historical+Trends&archive=worldcommunitygrid). Each series has a source URL, initial retrieval start, latest successful retrieval time, initial page count and a date-to-count map. After automated collection, attempt and failed describe the latest refresh. Confidence is moderate because official listings may be incomplete or revised. Each count uses its own unit.
+
+- [World Community Grid](https://www.worldcommunitygrid.org/stat/viewGlobalHistory.do?numRecordsPerPage=365) publishes daily results returned. The December 2026 import used all 22 pages, adding pageNum for subsequent pages. Exclude 51 dates before the November 16, 2004 public launch, and exclude the unfinished UTC day. Do not interpret these counts as publications, tasks awaiting dispatch or unique work units.
+- [Folding@home](https://www.foldingathome.org/science/papers) lists publications and related work by year. Normalize title text using Unicode NFKC, case folding and alphanumeric filtering, then count each key under the earliest year listed. Identical titles may merge different works and variants may still duplicate them. The listed year can be incomplete. No causal attribution or citation impact is inferred.
+- [KataGo](https://katagotraining.org/api/networks-for-elo/?run__name=kata1) supplies the rating graph records. Count distinct names by UTC creation date. This includes an initial random baseline and may differ from counts of trained models.
+- [Leela Chess Zero](https://training.lczero.org/networks/?show_all=1) lists numbered networks. Count each identifier once across pages, preserving UTC dates. During pagination discard the earliest partial boundary and the current day. Only the index metadata is used.
+
+The job checks the publication archive weekly and the other series daily. On subsequent runs World Community Grid refreshes the newest page, Leela refreshes the newest complete dates on its first page, and KataGo and Folding refresh the full source. A long interruption could leave gaps beyond the newest page. Missing observations stay absent. Previously stored values survive invalid reports.

@@ -13,3 +13,7 @@
 - Selected-window charts, sampled availability, paired changes, error counts and a year register.
 
 Next prioritize primary-source confirmation of historical dates, more non-BOINC endpoints, and monthly history partitions beyond the rolling window. Outstanding parts of the numbered items above remain open.
+
+## Archive expansion
+
+The event evidence index, KataGo and Grantnet collectors, and four additional primary-source archives are available. Next audit remaining provisional dates against institutional archives, review Feed and DOI coverage, and add interrupted-run recovery beyond the latest index pages. Keep separate source windows and confidence labels for any additional measures.
