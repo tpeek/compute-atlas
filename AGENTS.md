@@ -6,3 +6,5 @@
 - Run npm run check before handing off. For design changes compare screenshots against the unchanged base on the same machine. Report failures or skipped checks.
 - Keep credentials and private data out of pages, fixtures, traces and logs. Pin workflow actions to verified commit hashes.
 - Update the README when commands change and record open project decisions in ROADMAP.md.
+
+Keep project data sourced and run the Python tests before changing collectors.

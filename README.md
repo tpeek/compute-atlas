@@ -1,22 +1,6 @@
-# Web Starter
+# Compute Atlas
 
-A static website template with a native HTML example and no runtime dependencies.
-
-## Start a project
-
-Choose **Use this template** on [GitHub](https://github.com/tpeek/web-starter).
-Clone the new repository, use the Node version in .nvmrc, and run these commands in a clean checkout.
-
-```sh
-npm ci --ignore-scripts
-npm run init -- my-site "My Site" "An introduction to my site."
-git diff
-```
-
-The one-time initializer updates package metadata, the lockfile, page and README.
-It removes the example disclosure, its tests and the initializer itself.
-Commit the result in the new project. To work locally first, export the committed
-files with `git archive HEAD` into an empty directory and make an initial Git commit there.
+Explore volunteer computing projects, scientific results and available work worldwide.
 
 ## Development
 
@@ -76,3 +60,11 @@ Node coverage appears in the Actions summary.
 
 See the [accessibility plan](ACCESSIBILITY-PLAN.md), [security settings](SECURITY.md)
 and [roadmap](ROADMAP.md).
+
+## Observatory operations
+
+[Public dashboard](https://tpeek.github.io/compute-atlas/) · [Source register](DATA_SOURCES.md) · [Definitions](METHODOLOGY.md) · [Backlog](ROADMAP.md)
+
+The site uses the starter's native modules and static assets. Download projects.json and history.json relative to the live site for the registry and rolling log. Main contains a seed snapshot. Run `python3 tools/observe.py` with Python 3.11+ and curl to refresh locally, then `python3 -m unittest discover -s tests`. Use only reviewed registry data. Lucide and Inter licenses ship in public.
+
+Choose GitHub Actions as the Pages source. The Observatory workflow publishes on main pushes and collects hourly or on manual dispatch. It restores the observations branch, validates the rolling log and pushes new snapshots separately from code. Inspect run logs for failures. To roll back presentation changes revert the change through a PR. Keep archive commits intact. As data grows prefer compressed monthly JSON partitions for static delivery and DuckDB for offline analysis over hosting a database.

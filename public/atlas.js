@@ -1,0 +1,273 @@
+const [projects, historyLog, icons] = await Promise.all(
+  ['projects', 'history', 'icons'].map(async (id) => (await fetch(id + '.json')).json()),
+)
+const $ = (s) => document.querySelector(s),
+  icon = (k) => icons[k],
+  num = (x) => (x == null ? '—' : x.toLocaleString('en-US')),
+  fmt = (t) => new Date(t).toUTCString().slice(5, 22) + ' UTC',
+  age = (t) => (Date.now() - Date.parse(t)) / 36e5
+const pages = [
+  'Overview',
+  'Projects',
+  'Live Status',
+  'Compute Needs',
+  'Scientific Impact',
+  'Historical Trends',
+  'Achievements',
+  'News',
+  'Find My Project',
+  'Project Archive',
+  'Data & Methodology',
+]
+const symbols =
+  'layout-dashboard folders activity cpu microscope chart-no-axes-combined trophy newspaper compass archive database'.split(
+    ' ',
+  )
+const params = new URLSearchParams(location.search),
+  project = projects.find((p) => p.id === params.get('id')),
+  page = project ? 1 : Math.max(0, pages.indexOf(params.get('view')))
+const link = (i, label = pages[i]) => `<a href="?view=${encodeURIComponent(pages[i])}">${label}</a>`
+const latest = historyLog.at(-1),
+  groups = {},
+  fresh = (d) => d && age(d.observed || d.time) < 3
+for (const p of projects) {
+  p.samples = historyLog.map((h) => h.results[p.id]).filter((x) => x?.time)
+  p.last = p.samples.at(-1)
+  p.data = fresh(p.last) ? p.last : null
+  groups[p.category] = (groups[p.category] || 0) + 1
+}
+const observed = projects.filter((p) => p.data),
+  ready = observed.filter((p) => p.data.ready > 0).sort((a, b) => b.data.ready - a.data.ready)
+const total = (k) => (observed.length ? num(observed.reduce((a, p) => a + p.data[k], 0)) : '—')
+const categories = Object.entries(groups).sort((a, b) => b[1] - a[1])
+const colors = [
+  '#5263e9',
+  '#16ac9a',
+  '#f2a847',
+  '#9480ed',
+  '#529fea',
+  '#ed7890',
+  '#80b958',
+  '#95a2b5',
+]
+const dot = (c) =>
+  `<svg width="10" height="10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="${c}"/></svg>`
+const entry = (p) => `<a href="?id=${p.id}">${p.name}</a>`
+$('nav').innerHTML =
+  `<a class="brand" href="./">${icon('orbit')} Compute Atlas</a>` +
+  pages
+    .map(
+      (v, i) =>
+        (['Observatory', '', '', '', 'Research', '', '', '', 'Participate', 'Resources', ''][i]
+          ? `<small>${['Observatory', '', '', '', 'Research', '', '', '', 'Participate', 'Resources'][i]}</small>`
+          : '') +
+        `<a href="?view=${encodeURIComponent(v)}" ${i === page ? 'aria-current="page"' : ''}>${icon(symbols[i])}${v}</a>`,
+    )
+    .join('') +
+  '<a class="repo" href="https://github.com/tpeek/compute-atlas">GitHub ' +
+  icon('arrow-up-right') +
+  '</a>'
+$('header').innerHTML =
+  `<button id="menu" aria-label="Navigation">${icon('menu')}</button><span>Volunteer Computing Observatory</span><div class="spacer"></div><span class="stamp">${icon('clock')} ${age(latest.time) > 3 ? 'Stale · ' : ''}${fmt(latest.time)}</span><button id="theme" aria-label="Switch color theme"></button>`
+$('#menu').onclick = () => document.body.classList.toggle('open')
+function theme(dark) {
+  document.body.classList.toggle('dark', dark)
+  $('#theme').innerHTML = icon(dark ? 'sun' : 'moon')
+}
+theme(
+  localStorage.theme
+    ? localStorage.theme === 'dark'
+    : matchMedia('(prefers-color-scheme:dark)').matches,
+)
+$('#theme').onclick = () => {
+  theme(!document.body.classList.contains('dark'))
+  localStorage.theme = document.body.classList.contains('dark') ? 'dark' : 'light'
+}
+function cards() {
+  return (
+    '<div class="cards">' +
+    [
+      [
+        'Projects tracked',
+        projects.length,
+        'Across ' + categories.length + ' research fields',
+        'layers',
+      ],
+      ['Work available', ready.length, 'Of ' + observed.length + ' fresh readings', 'activity'],
+      ['Tasks ready', total('ready'), 'Waiting to be sent', 'boxes'],
+      ['In progress', total('running'), 'Tasks on volunteer devices', 'cpu'],
+    ]
+      .map(
+        ([t, n, h, i]) =>
+          `<section><div class="row">${t}<i>${icon(i)}</i></div><strong>${n}</strong>${h}</section>`,
+      )
+      .join('') +
+    '</div>'
+  )
+}
+function charts() {
+  let offset = 0
+  return `<div class="charts"><section><h2>Research fields</h2><div class="mix"><div class="ring"><svg viewBox="0 0 110 110" aria-hidden="true">${categories
+    .map(([, n], i) => {
+      let size = (100 * n) / projects.length
+      offset += size
+      return `<circle cx="55" cy="55" r="46" pathLength="100" fill="none" stroke-width="14" stroke="${colors[i]}" stroke-dasharray="${size - 0.55} 100" stroke-dashoffset="${size - offset}" transform="rotate(-90 55 55)"/>`
+    })
+    .join(
+      '',
+    )}</svg><div><strong>${projects.length}</strong>Projects</div></div><div class="legend">${categories.map(([c, n], i) => `<div>${dot(colors[i])}${c}<b>${n}</b></div>`).join('')}</div></div></section>
+<section><div class="row"><h2>Largest work queues</h2>${link(2, 'View all →')}</div><p>Tasks ready to send</p>${
+    ready
+      .slice(0, 6)
+      .map(
+        (p) =>
+          `<div class="bar">${entry(p)}<svg width="100%" height="10" aria-hidden="true"><rect width="100%" height="10" rx="4" fill="var(--track)"/><rect width="${(100 * p.data.ready) / ready[0].data.ready}%" height="10" rx="4" fill="#5969eb"/></svg><b>${num(p.data.ready)}</b></div>`,
+      )
+      .join('') || 'No fresh positive readings.'
+  }</section></div>`
+}
+const status = (p) =>
+  p.data ? (p.data.ready ? 'Available' : 'Empty') : p.last ? 'Stale' : p.state || 'Unknown'
+function table(list) {
+  return `<div class="scroll"><table><thead><tr>${['Project', 'Research field', 'Work / status', 'Tasks ready', 'In progress', 'Hosts¹'].map((t) => '<th>' + t + '</th>').join('')}</tr></thead><tbody>${list.map((p) => `<tr><td>${entry(p)}</td><td>${dot(colors[categories.findIndex(([c]) => c === p.category)])} ${p.category}</td><td><span class="pill ${p.data?.ready ? 'yes' : ''}">● ${status(p)}</span></td><td>${num(p.data?.ready)}</td><td>${num(p.data?.running)}</td><td>${num(p.data?.hosts)}</td></tr>`).join('')}</tbody></table></div><footer>¹ Computers with recent credit. A dash indicates unavailable data. ${list.length} projects shown.</footer>`
+}
+const opts = (a) => a.map((v) => `<option>${v}</option>`).join('')
+const filter = `<div class="filters"><input type="search" placeholder="Search projects" aria-label="Search projects"><select id="field" aria-label="Research field"><option value="">All fields</option>${opts(categories.map(([c]) => c))}</select><select id="state" aria-label="Work status"><option value="">All statuses</option>${opts([...new Set(projects.map(status))])}</select><select id="sort" aria-label="Sort by">${opts(['Name', 'Tasks ready', 'In progress', 'Hosts'])}</select></div>`
+const events = [
+  [
+    2024,
+    'gimps',
+    'Cloud GPUs helped identify the Mersenne prime 2¹³⁶²⁷⁹⁸⁴¹ − 1.',
+    'https://www.mersenne.org/?new=true',
+  ],
+  [
+    2021,
+    'folding',
+    'Simulations revealed how the SARS-CoV-2 spike opens and exposed hidden binding pockets.',
+    'https://pubmed.ncbi.nlm.nih.gov/34031561/',
+  ],
+  [2020, 'seti', 'Volunteer work distribution paused for analysis.', projects.at(-1).source],
+  [
+    2014,
+    'ogr27',
+    'Volunteers completed a five-year search for optimal rulers.',
+    'https://www.distributed.net/News',
+  ],
+  [
+    2010,
+    'einsteinhome',
+    'Volunteers discovered pulsar J2007+2722 in Arecibo radio data.',
+    'https://dare.uva.nl/id/9523130b-7167-4ce5-a0ba-4dc5615eb89f',
+  ],
+  [
+    2008,
+    'ogr25',
+    'The exhaustive search confirmed the optimal 25-mark ruler.',
+    'https://www.distributed.net/News',
+  ],
+]
+function feed(list) {
+  return list
+    .map(
+      ([year, id, t, u]) =>
+        `<section><h2>${year} · ${entry(projects.find((p) => p.id === id))}</h2><p>${t}</p><a href="${u}">Read source ↗</a></section>`,
+    )
+    .join('')
+}
+
+function trend(p) {
+  return `<section><h2>Queue history</h2><p>Last 24 successful samples · tasks ready</p>${
+    p.samples
+      .slice(-24)
+      .reverse()
+      .map(
+        (d) =>
+          `<div class="row">${fmt(d.observed || d.time)} <meter aria-label="Ready" max="${Math.max(1, ...p.samples.map((x) => x.ready))}" value="${d.ready}"></meter> ${num(d.ready)}</div>`,
+      )
+      .join('') || 'No readings yet.'
+  }</section>`
+}
+function detail(p) {
+  let d = p.last
+  return `<section><h2>${p.category} · ${p.platform}</h2><p>${p.summary}.<br>${p.sponsor || ''}</p><p>Lifecycle · ${p.state || 'Unknown'}<br>Listed support · ${p.systems.join(', ') || 'Unknown'}</p>${p.id === 'worldcommunitygrid' ? '<p>Campaigns include <a href="https://www.worldcommunitygrid.org/about_us/article.s?articleId=711">Help Stop TB</a> and <a href="https://worldcommunitygrid.org/research/cep2/researchers.s">Clean Energy Project 2</a>.</p>' : ''}<a href="${p.source}">Registry source ↗</a> · <a href="${p.url}">Project website ↗</a>${!p.state && p.platform === 'BOINC' ? '<p>To participate, <a href="https://boinc.berkeley.edu/download.php">install BOINC</a>, choose Add project and confirm current requirements on the project website.</p>' : ''}</section>
+<section><h2>Work status · ${status(p)}</h2>${d ? `<p>${d.observed ? 'Task data ' + fmt(d.observed) + ' · ' : ''}Retrieved ${fmt(d.time)}</p>${['Tasks ready', 'In progress', 'Accounts with recent credit', 'Hosts with recent credit', 'Reported GFLOPS (estimate)', 'Work units awaiting validation', 'Work units awaiting assimilation'].map((t, i) => `<div class="row">${t}<b>${num(d[['ready', 'running', 'users', 'hosts', 'gflops', 'validation', 'assimilation'][i]])}</b></div>`).join('')}<a href="${d.url}">Server report ↗</a>` : 'No validated sample.'}${typeof latest.results[p.id] === 'string' ? '<p>Latest check unsuccessful. Service availability unknown.</p>' : ''}</section>${trend(p)}${feed(events.filter((e) => e[1] === p.id))}`
+}
+const directory = `<section>${filter}<div id="rows"></div></section>`
+const finder = `<section><h2>Hardware & interests</h2><p>Matches require a fresh positive queue and listed platform support. Check application, memory and deadline requirements before joining. GPU support can vary by OS.</p><div class="filters"><select aria-label="Platform" id="system">${opts([...new Set(projects.flatMap((p) => p.systems))])}</select><select id="interest" aria-label="Interest"><option value="">Any field</option>${opts(Object.keys(groups))}</select></div><div id="matches"></div></section><section><h2>Electricity estimate</h2><p>Use measured additional wall power per machine. These editable inputs are examples.</p><div class="filters">${['Computers', 'Watts', 'Hours / day', 'Price / kWh'].map((v, i) => `<label>${v}<input min="0" type="number" ${i === 2 ? 'max="24"' : ''} step="any" value="${[1, 100, 8, 0.15][i]}"></label>`).join('')}</div><output></output></section>`
+const intro = [
+  'A snapshot of volunteer computing worldwide.',
+  'Browse documented projects across platforms.',
+  'Latest queue readings from monitored BOINC servers.',
+  'Ready tasks show immediate opportunity. Sustained need requires more evidence.',
+  'Selected published results, with no ranking of future benefit.',
+  'Explore recorded work availability by project.',
+  'Selected discoveries and completed searches.',
+  'Curated project announcements and research reports.',
+  'Find projects with work for your hardware.',
+  'Completed searches and suspended volunteer programs.',
+  'Coverage, definitions and downloadable observations.',
+]
+const title = project?.name || pages[page]
+document.title = title + ' · Compute Atlas'
+$('main').innerHTML =
+  `<div class="heading"><div><h1>${title}</h1>${project ? link(1, '← All projects') : '<p>' + intro[page] + '</p>'}</div>${!page ? link(8, icon('compass') + ' Find my project') : ''}</div>` +
+  (project
+    ? detail(project)
+    : [
+        cards() +
+          charts() +
+          `<section class="panel"><div class="row"><h2>Project activity</h2>${link(1, 'All projects →')}</div>${table([...observed].sort((a, b) => b.data.running - a.data.running).slice(0, 6))}</section>`,
+        directory,
+        cards() + directory,
+        `<section><h2>Compute Need Index · Unrated</h2><p>No verified current resource requests are recorded. A high rating requires sustained work, operational readiness and a documented shortage. Queue size alone cannot establish urgency or marginal benefit.</p>${table(ready)}</section>`,
+        feed(events.filter((e) => [2010, 2021].includes(e[0]))),
+        `<section><select id="which" aria-label="Project">${opts(projects.filter((p) => p.last).map((p) => p.name))}</select> <select id="days" aria-label="Time range">${opts(['7 days', '30 days', '90 days'])}</select></section><div id="plot"></div>`,
+        feed(events.filter((e) => e[1] !== 'seti')),
+        feed(events),
+        finder,
+        feed(events.filter((e) => e[1] === 'seti' || e[1].startsWith('ogr'))),
+        `<section><h2>Coverage</h2><p>${projects.length} selected records, including ${projects.filter((p) => p.monitor).length} monitored endpoints. ${observed.length} have readings under three hours old. This is a partial census. Campaigns and applications stay with their parent. The BOINC directory indicates listed support, not current activity.</p><p>Ready counts tasks available for dispatch, not remaining science. In progress counts dispatched tasks. Accounts and hosts may overlap. Unique volunteers and comparable global throughput are unknown. A failed check does not prove an outage.</p><p>Automated server reports have moderate confidence. Stale readings are excluded from totals. Project pages retain the last successful sample. Dates use UTC.</p><a href="projects.json">Directory JSON</a> · <a href="history.json">Observation log JSON</a> · <a href="https://github.com/tpeek/compute-atlas/issues/new">Submit a correction ↗</a></section>`,
+      ][page])
+function update() {
+  if ($('#rows')) {
+    const list = projects.filter(
+      (p) =>
+        (page !== 2 || p.monitor) &&
+        (!$('#field').value || p.category === $('#field').value) &&
+        (!$('#state').value || status(p) === $('#state').value) &&
+        [p.name, p.summary, p.platform, p.sponsor]
+          .join(' ')
+          .toLowerCase()
+          .includes($('input').value.toLowerCase()),
+    )
+    const k = ['', 'ready', 'running', 'hosts'][$('#sort').selectedIndex]
+    $('#rows').innerHTML = table(
+      list.sort((a, b) =>
+        k ? (b.data?.[k] ?? -1) - (a.data?.[k] ?? -1) : a.name.localeCompare(b.name),
+      ),
+    )
+  }
+  if ($('#plot')) {
+    const p = projects.find((p) => p.name === $('#which').value)
+    $('#plot').innerHTML = trend({
+      ...p,
+      samples: p.samples.filter((d) => age(d.time) < 24 * parseInt($('#days').value)),
+    })
+  }
+  if ($('#matches')) {
+    const list = ready.filter(
+      (p) =>
+        p.systems.includes($('#system').value) &&
+        (!$('#interest').value || p.category === $('#interest').value),
+    )
+    $('#matches').innerHTML = list.length ? table(list) : 'No verified matches in current samples.'
+    const [n, w, h, r] = Array.from(document.querySelectorAll('input'), (el) => el.valueAsNumber)
+    const energy = (n * w * h * 30) / 1000
+    $('output').textContent =
+      n >= 1 && Number.isInteger(n) && w >= 0 && h >= 0 && h <= 24 && r >= 0
+        ? `${energy.toFixed(2)} kWh over 30 days · cost ${(energy * r).toFixed(2)} in your currency`
+        : 'Check your inputs.'
+  }
+}
+document.oninput = update
+update()

@@ -1,0 +1,53 @@
+name: Observatory
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '19 * * * *'
+  workflow_dispatch:
+permissions: {}
+concurrency: atlas-publish
+jobs:
+  collect:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Restore observation history
+        run: |
+          if git ls-remote --heads origin observations > "$RUNNER_TEMP/refs"; then
+            if test -s "$RUNNER_TEMP/refs"; then
+              git fetch origin observations
+              git show FETCH_HEAD:history.json > public/history.json
+              echo "BASE=$(git rev-parse FETCH_HEAD)" >> "$GITHUB_ENV"
+            fi
+          else
+            exit 1
+          fi
+      - run: python3 tools/observe.py
+        if: github.event_name != 'push'
+      - run: python3 -m unittest discover -s tests -p 'test*.py'
+      - name: Archive new samples
+        if: github.event_name != 'push'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          blob=$(git hash-object -w public/history.json)
+          tree=$(printf '100644 blob %s\thistory.json\n' "$blob" | git mktree)
+          commit=$(git commit-tree "$tree" ${BASE:+-p "$BASE"} -m "Record hourly observation")
+          git push origin "$commit:refs/heads/observations"
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf
+        with:
+          path: public
+  publish:
+    needs: collect
+    runs-on: ubuntu-latest
+    environment: github-pages
+    permissions:
+      pages: write
+      id-token: write
+    steps:
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346

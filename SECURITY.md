@@ -1,6 +1,6 @@
 # Security
 
-[Report a vulnerability privately](https://github.com/tpeek/web-starter/security/advisories/new).
+[Report a vulnerability privately](https://github.com/tpeek/compute-atlas/security/advisories/new).
 If the form is unavailable, contact the repository owner privately. Omit sensitive data from public issues.
 
 ## Repository controls
