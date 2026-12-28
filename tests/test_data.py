@@ -26,3 +26,18 @@ class Data(unittest.TestCase):
         self.assertEqual(parse(template.format(0)),dict(ready=0,running=1000))
         for s in ['',template.format(-1),'Maintenance']:
             with self.assertRaises(ValueError): parse(s)
+
+    def test_compact_keeps_last_good_and_latest_failure(self):
+        from tools.recent import compact
+        history=[
+            dict(results=dict(a=dict(ready=8))),
+            dict(results=dict(a=dict(ready=0)), networks=dict(gimps=dict(work=4))),
+            dict(results=dict(a="timeout"), networks=dict(gimps=dict(error="invalid"))),
+            dict(results=dict(a="timeout"))
+        ]
+        self.assertEqual(compact(history),history[1:])
+
+    def test_years(self):
+        for p in json.loads(Path("public/projects.json").read_text()):
+            if "start" in p and "end" in p:
+                self.assertLessEqual(p["start"],p["end"])

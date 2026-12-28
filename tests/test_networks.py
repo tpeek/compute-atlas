@@ -28,3 +28,17 @@ class Networks(unittest.TestCase):
         self.assertIn("error",data["folding"])
         self.assertEqual(data["gimps"]["computers"],5)
         self.assertEqual(daily([dict(networks=data)],None,now),{})
+
+    def test_new_day_after_failure(self):
+        yesterday = {"time": "2026-01-01T23:00:00+00:00", "error": "No valid response"}
+        history = [{"networks": {"folding": yesterday, "gimps": yesterday}}]
+        reports = daily(history, lambda url: self.report if "mersenne" in url else json.dumps(self.os),
+                        lambda: "2026-01-02T01:00:00+00:00")
+        self.assertEqual(reports["folding"]["cpus"], 4)
+        self.assertEqual(reports["gimps"]["accounts"], 2)
+
+    def test_leela(self):
+        from tools.networks import leela
+        self.assertEqual(leela('<h6>3 users in the last day have played 8 games</h6>'), dict(players=3,games=8))
+        with self.assertRaises(ValueError):
+            leela('<h6>8 games</h6>')

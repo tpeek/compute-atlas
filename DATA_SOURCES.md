@@ -16,3 +16,5 @@ The [community list, revision 1393645635](https://en.wikipedia.org/w/index.php?o
 - [GIMPS PrimeNet](https://www.mersenne.org/PrimeNet/) reports active IDs, computers and finished work over one, seven and thirty days. Extract the middle column and retain the UTC report timestamp. Infrastructure may include cloud hardware.
 
 The networks object is sparse. Each source is attempted once per UTC date when history is available. A failed check leaves the last good reading visible, marked stale after 36 hours. Source counts have moderate confidence and cannot be combined with BOINC host totals.
+
+[Leela Chess Zero](https://training.lczero.org/) publishes accounts and games played in the last day. These counts describe the training server and use retrieval time. The [Minecraft@Home report](https://minecraftathome.com/minecrafthome/server_status.php) uses standard BOINC queue fields. Fishtest was excluded from monitoring under its robots rules. WUProp did not return a usable response.

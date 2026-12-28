@@ -24,3 +24,12 @@ test('network activity stays separate from queues', async ({ page }) => {
   await page.getByRole('link', { name: 'GIMPS', exact: true }).click()
   await expect(page.locator('main')).not.toContainText('Queue history')
 })
+test('trends switch metric family and range', async ({ page }) => {
+  await page.goto('/?view=Historical+Trends&project=gaiahome')
+  await page.locator('#days').selectOption('30')
+  await page.locator('#metric').selectOption('hosts')
+  await expect(page.locator('#plot h2')).toContainText('Hosts with recent credit')
+  await page.locator('#which').selectOption('folding')
+  await expect(page.locator('#plot h2')).toContainText('CPUs')
+  await expect(page.locator('main')).toContainText('1996')
+})

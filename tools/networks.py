@@ -39,7 +39,15 @@ def gimps(body):
     return dict(observed=observed.isoformat(), accounts=data[1], computers=data[4], work=data[7])
 
 
+def leela(body):
+    match = re.search(r"<h6>\s*(\d+) users? in the last day ha(?:ve|s) played (\d+) games?\s*</h6>", body)
+    if not match or int(match[1]) == 0 and int(match[2]) > 0:
+        raise ValueError("unrecognized training activity")
+    return dict(players=int(match[1]), games=int(match[2]))
+
+
 SOURCES = {
+    "leelachesszero": ("https://training.lczero.org/", leela),
     "folding": ("https://api.foldingathome.org/os?days=7", folding),
     "gimps": ("https://www.mersenne.org/PrimeNet/", gimps),
 }
