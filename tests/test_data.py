@@ -14,7 +14,7 @@ class Data(unittest.TestCase):
         previous={}
         for row in json.loads(Path('public/history.json').read_text()):
             valid={k:v for k,v in row['results'].items() if isinstance(v,dict)}
-            self.assertTrue(valid)
+            self.assertTrue(valid or any("error" not in n for n in row.get("networks",{}).values()))
             for k,d in valid.items():
                 for metric in ['ready','running']:
                     self.assertGreaterEqual(d[metric],0)

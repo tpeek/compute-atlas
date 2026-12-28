@@ -1,0 +1,38 @@
+from tools.networks import folding, gimps, daily
+import unittest
+import json
+
+
+class Networks(unittest.TestCase):
+    os = [["OS","AMD GPUs","NVidia GPUs","CPUs","CPU cores","TFLOPS","x86 TFLOPS"],
+          ["Linux",1,2,3,4,5,6], ["Win64",0,2,1,2,3,4]]
+    report = """PrimeNet Activity Summary 2026-01-02 10:00 UTC
+    Recently Active and Work Done Resource 24 hours 7 days 30 days
+    user IDs 1 2 3 computers 4 5 6 work units 7 8 9"""
+
+    def test_device_counts(self):
+        self.assertEqual(folding(json.dumps(self.os))["nvidia"],4)
+        for rows in [self.os[:1],self.os+[self.os[1]],self.os+[["Mac",-2,0,0,0,1,1]]]:
+            with self.assertRaises(ValueError):
+                folding(json.dumps(rows))
+
+    def test_window(self):
+        self.assertEqual(gimps(self.report)["work"],8)
+        for html in ("",self.report.replace("1 2 3","3 2 1")):
+            with self.assertRaises(ValueError):
+                gimps(html)
+
+    def test_isolation_and_daily_limit(self):
+        now=lambda:"2026-01-02T10:30:00+00:00"
+        data=daily([],lambda url:self.report,now)
+        self.assertIn("error",data["folding"])
+        self.assertEqual(data["gimps"]["computers"],5)
+        self.assertEqual(daily([dict(networks=data)],None,now),{})
+
+    def test_new_day_after_failure(self):
+        yesterday = {"time": "2026-01-01T23:00:00+00:00", "error": "No valid response"}
+        history = [{"networks": {"folding": yesterday, "gimps": yesterday}}]
+        reports = daily(history, lambda url: self.report if "mersenne" in url else json.dumps(self.os),
+                        lambda: "2026-01-02T01:00:00+00:00")
+        self.assertEqual(reports["folding"]["cpus"], 4)
+        self.assertEqual(reports["gimps"]["accounts"], 2)

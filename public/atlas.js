@@ -191,17 +191,50 @@ function trend(p) {
       .join('') || 'No readings yet.'
   }</section>`
 }
+const networkMetrics = {
+  folding: { cpus: 'CPUs', cores: 'CPU cores', amd: 'AMD GPUs', nvidia: 'NVIDIA GPUs' },
+  gimps: {
+    accounts: 'Active user IDs',
+    computers: 'Active computers',
+    work: 'Work units completed',
+  },
+}
+function networkPanel(p) {
+  const checks = historyLog.map((h) => h.networks?.[p.id]).filter(Boolean)
+  const d = checks.filter((x) => !x.error).at(-1)
+  return `<section><h2>${entry(p)} · 7-day activity</h2>
+ <p>${checks.at(-1)?.error ? 'Latest daily check failed. ' : ''}${!d ? 'Awaiting a valid daily report.' : age(d.observed || d.time) > 36 ? 'Stale report' : 'Latest daily report'}</p>
+ ${
+   d
+     ? Object.entries(networkMetrics[p.id])
+         .map(([k, label]) => `<div class="row">${label}<b>${num(d[k])}</b></div>`)
+         .join('') +
+       `<footer>${d.observed ? 'Observed ' + fmt(d.observed) + ' · ' : ''}Retrieved ${fmt(d.time)} · <a href="${d.url}">Source ↗</a></footer>`
+     : ''
+ }</section>`
+}
+function independent() {
+  return (
+    '<div class="charts">' +
+    projects
+      .filter((p) => networkMetrics[p.id])
+      .map(networkPanel)
+      .join('') +
+    '</div>'
+  )
+}
+
 function detail(p) {
   let d = p.last
   return `<section><h2>${p.category} · ${p.platform}</h2><p>${p.summary}.<br>${p.sponsor || ''}</p><p>Lifecycle · ${p.state || 'Unknown'}<br>Listed support · ${p.systems.join(', ') || 'Unknown'}</p>${p.id === 'worldcommunitygrid' ? '<p>Campaigns include <a href="https://www.worldcommunitygrid.org/about_us/article.s?articleId=711">Help Stop TB</a> and <a href="https://worldcommunitygrid.org/research/cep2/researchers.s">Clean Energy Project 2</a>.</p>' : ''}<a href="${p.source}">Registry source ↗</a>${p.url ? ' · <a href="' + p.url + '">Project website ↗</a>' : ''}${p.start || p.end ? '<p>Reported launch · ' + (p.start || 'Unknown') + '<br>Reported end · ' + (p.end || 'Unknown') + ' · <a href="' + (p.dateSource || p.source) + '">Date source ↗</a></p>' : ''}${!p.state && p.platform === 'BOINC' ? '<p>To participate, <a href="https://boinc.berkeley.edu/download.php">install BOINC</a>, choose Add project and confirm current requirements on the project website.</p>' : ''}</section>
-<section><h2>Work status · ${status(p)}</h2>${d ? `<p>${d.observed ? 'Task data ' + fmt(d.observed) + ' · ' : ''}Retrieved ${fmt(d.time)}</p>${['Tasks ready', 'In progress', 'Accounts with recent credit', 'Hosts with recent credit', 'Reported GFLOPS (estimate)', 'Work units awaiting validation', 'Work units awaiting assimilation'].map((t, i) => `<div class="row">${t}<b>${num(d[['ready', 'running', 'users', 'hosts', 'gflops', 'validation', 'assimilation'][i]])}</b></div>`).join('')}<a href="${d.url}">Server report ↗</a>` : 'No validated sample.'}${typeof latest.results[p.id] === 'string' ? '<p>Latest check unsuccessful. Service availability unknown.</p>' : ''}</section>${trend(p)}${feed(events.filter((e) => e[1] === p.id))}`
+${networkMetrics[p.id] ? networkPanel(p) : `<section><h2>Work status · ${status(p)}</h2>${d ? `<p>${d.observed ? 'Task data ' + fmt(d.observed) + ' · ' : ''}Retrieved ${fmt(d.time)}</p>${['Tasks ready', 'In progress', 'Accounts with recent credit', 'Hosts with recent credit', 'Reported GFLOPS (estimate)', 'Work units awaiting validation', 'Work units awaiting assimilation'].map((t, i) => `<div class="row">${t}<b>${num(d[['ready', 'running', 'users', 'hosts', 'gflops', 'validation', 'assimilation'][i]])}</b></div>`).join('')}<a href="${d.url}">Server report ↗</a>` : 'No validated sample.'}${typeof latest.results[p.id] === 'string' ? '<p>Latest check unsuccessful. Service availability unknown.</p>' : ''}</section>${trend(p)}`}${feed(events.filter((e) => e[1] === p.id))}`
 }
 const directory = `<section>${filter}<div id="rows"></div></section>`
 const finder = `<section><h2>Hardware & interests</h2><p>Matches require a fresh positive queue and listed platform support. Check application, memory and deadline requirements before joining. GPU support can vary by OS.</p><div class="filters"><select aria-label="Platform" id="system">${opts([...new Set(projects.flatMap((p) => p.systems))])}</select><select id="interest" aria-label="Interest"><option value="">Any field</option>${opts(Object.keys(groups))}</select></div><div id="matches"></div></section><section><h2>Electricity estimate</h2><p>Use measured additional wall power per machine. These editable inputs are examples.</p><div class="filters">${['Computers', 'Watts', 'Hours / day', 'Price / kWh'].map((v, i) => `<label>${v}<input min="0" type="number" ${i === 2 ? 'max="24"' : ''} step="any" value="${[1, 100, 8, 0.15][i]}"></label>`).join('')}</div><output></output></section>`
 const intro = [
   'A snapshot of volunteer computing worldwide.',
   'Browse documented projects across platforms.',
-  'Latest queue readings from monitored BOINC servers.',
+  'Independent network reports refresh daily. Queue totals below cover BOINC only.',
   'Ready tasks show immediate opportunity. Sustained need requires more evidence.',
   'Selected published results, with no ranking of future benefit.',
   'Explore recorded work availability by project.',
@@ -222,7 +255,7 @@ $('main').innerHTML =
           charts() +
           `<section class="panel"><div class="row"><h2>Project activity</h2>${link(1, 'All projects →')}</div>${table([...observed].sort((a, b) => b.data.running - a.data.running).slice(0, 6))}</section>`,
         directory,
-        cards() + directory,
+        independent() + cards() + directory,
         `<section><h2>Compute Need Index · Unrated</h2><p>No verified current resource requests are recorded. A high rating requires sustained work, operational readiness and a documented shortage. Queue size alone cannot establish urgency or marginal benefit.</p>${table(ready)}</section>`,
         feed(events.filter((e) => [2010, 2021].includes(e[0]))),
         `<section><select id="which" aria-label="Project">${opts(projects.filter((p) => p.last).map((p) => p.name))}</select> <select id="days" aria-label="Time range">${opts(['7 days', '30 days', '90 days'])}</select></section><div id="plot"></div>`,
@@ -230,7 +263,7 @@ $('main').innerHTML =
         feed(events),
         finder,
         directory,
-        `<section><h2>Coverage</h2><p>${projects.length} selected records, including ${projects.filter((p) => p.monitor).length} monitored endpoints. ${observed.length} have readings under three hours old. This is a partial census. Campaigns and applications stay with their parent. Dates from the linked community directory are provisional. Archived records may resume. The BOINC directory indicates listed support, not current activity.</p><p>Ready counts tasks available for dispatch, not remaining science. In progress counts dispatched tasks. Accounts and hosts may overlap. Unique volunteers and comparable global throughput are unknown. A failed check does not prove an outage.</p><p>Automated server reports have moderate confidence. Stale readings are excluded from totals. Project pages retain the last successful sample. Dates use UTC.</p><a href="projects.json">Directory JSON</a> · <a href="history.json">Observation log JSON</a> · <a href="https://github.com/tpeek/compute-atlas/issues/new">Submit a correction ↗</a></section>`,
+        `<section><h2>Coverage</h2><p>${projects.length} selected records, including ${projects.filter((p) => p.monitor).length} monitored endpoints. ${observed.length} have readings under three hours old. This is a partial census. Campaigns and applications stay with their parent. Dates from the linked community directory are provisional. Archived records may resume. The BOINC directory indicates listed support, not current activity.</p><p>Ready counts tasks available for dispatch, not remaining science. In progress counts dispatched tasks. Accounts and hosts may overlap. Unique volunteers and comparable global throughput are unknown. A failed check does not prove an outage.</p><p>Independent network activity uses separate rolling seven-day reports. Numbers from different networks are never added. Automated server reports have moderate confidence. Stale readings are excluded from totals. Project pages retain the last successful sample. Dates use UTC.</p><a href="projects.json">Directory JSON</a> · <a href="history.json">Observation log JSON</a> · <a href="https://github.com/tpeek/compute-atlas/issues/new">Submit a correction ↗</a></section>`,
       ][page])
 function update() {
   if ($('#rows')) {

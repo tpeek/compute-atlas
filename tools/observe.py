@@ -46,11 +46,13 @@ def observe(p):
         return p['id'],dict(parse(body),url=url,time=now())
     except Exception as e: return p['id'],str(e)
 if __name__=='__main__':
+    from networks import daily
     registry=json.load(open('public/projects.json'))
     f=Path('public/history.json')
     history=json.loads(f.read_text()) if f.exists() else []
     results=dict(ThreadPoolExecutor(6).map(observe,[p for p in registry if p.get('monitor')]))
     print(results)
-    if not any(isinstance(v,dict) for v in results.values()): sys.exit('no valid observations')
-    history.append(dict(time=now(),results=results))
+    networks=daily(history,fetch,now)
+    if not any(isinstance(v,dict) for v in results.values()) and not any('error' not in n for n in networks.values()): sys.exit('no valid observations')
+    history.append(dict(time=now(),results=results,networks=networks))
     f.write_text(json.dumps(history[-2160:]))

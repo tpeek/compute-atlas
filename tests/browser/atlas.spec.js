@@ -18,3 +18,9 @@ test('archive filters and dates', async ({ page }) => {
   await page.locator('tbody a').click()
   await expect(page.locator('main')).toContainText('Reported end · 2025')
 })
+test('network activity stays separate from queues', async ({ page }) => {
+  await page.goto('/?view=Live+Status')
+  await expect(page.locator('h2').filter({ hasText: '7-day activity' })).toHaveCount(2)
+  await page.getByRole('link', { name: 'GIMPS', exact: true }).click()
+  await expect(page.locator('main')).not.toContainText('Queue history')
+})
