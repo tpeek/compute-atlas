@@ -428,18 +428,20 @@ function update() {
   if ($('#plot')) {
     const p = projects.find((p) => p.id === $('#which').value)
     const metric = $('#metric')
+    const years = buckets(archives[p.id]?.values || {})
+      .map((r) => r.label)
+      .reverse()
     if (metric.dataset.id !== p.id) {
       metric.dataset.id = p.id
       metric.innerHTML = Object.entries(measures(p))
         .map(([k, t]) => '<option value="' + k + '">' + t + '</option>')
         .join('')
       if (archiveId === p.id) metric.value = 'archive'
-      const years = buckets(archives[p.id]?.values || {})
-        .map((r) => r.label)
-        .reverse()
-      $('#year').innerHTML = '<option value="">All years</option>' + opts(years)
-      if (p.id === archiveId && years.includes(params.get('year')))
-        $('#year').value = params.get('year')
+      $('#year').replaceChildren(
+        new Option('All years', ''),
+        ...years.map((year) => new Option(year, year)),
+      )
+      if (p.id === archiveId) $('#year').selectedIndex = years.indexOf(params.get('year')) + 1
     }
     $('#days').parentElement.hidden = metric.value === 'archive'
     $('#period').hidden = metric.value !== 'archive' || p.id === 'folding'
@@ -447,7 +449,7 @@ function update() {
       $('#plot').innerHTML = sourceChart(
         p.id,
         archives[p.id],
-        $('#period').hidden ? '' : $('#year').value,
+        $('#period').hidden ? '' : years[$('#year').selectedIndex - 1] || '',
       )
       return
     }

@@ -77,3 +77,18 @@ test('source archives show only reported dates and support year drilldown', asyn
   await page.locator('#metric').selectOption('cpus')
   await expect(page.locator('#days')).toBeVisible()
 })
+test('archive links use available years and fall back on unknown ones', async ({ page }) => {
+  const base = '/?view=Historical+Trends&archive=worldcommunitygrid'
+  await page.goto(base + '&year=unknown')
+  await expect(page.locator('#year')).toHaveValue('')
+  await expect(page.getByRole('link', { name: 'Link to this view' })).not.toHaveAttribute(
+    'href',
+    /year=/,
+  )
+  await page.goto(base + '&year=2004')
+  await expect(page.getByRole('link', { name: 'Link to this view' })).toHaveAttribute(
+    'href',
+    /year=2004$/,
+  )
+  await expect(page.locator('#plot')).toContainText('Range · 2004-11-16 to 2004-12-31')
+})

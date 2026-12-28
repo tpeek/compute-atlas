@@ -51,10 +51,21 @@ export function sourceChart(id, record, year) {
   const sum = rows.reduce((a, r) => a + r.total, 0)
   const count = rows.reduce((a, r) => a + r.count, 0)
   const annual = id === 'folding'
-  const dates = Object.keys(record.values).sort()
+  const dates = Object.keys(record.values)
+    .filter((day) => /^\d{4}(-\d{2}-\d{2})?$/.test(day))
+    .sort()
+  const grid = id === 'worldcommunitygrid'
+  const first = year ? [dates[0], year + '-01-01'].sort().at(-1) : dates[0]
+  const last = year ? [dates.at(-1), year + '-12-31'].sort()[0] : dates.at(-1)
+  const missing = grid
+    ? 1 + Math.round((Date.parse(last) - Date.parse(first)) / 86400000) - count
+    : 0
+  const gap = grid ? format(missing) + ' unreported days in this range. ' : ''
+  const stale = Date.now() - Date.parse(record.retrieved) > (annual ? 8 : 2) * 86400000
+
   return `<section><div class="row"><h2>${name}</h2><a href="${sourceUrls[id]}">Primary source ↗</a></div>
 <p>${note}</p><div class="row"><b>${format(sum)} total · ${format(count)} reported ${annual ? 'years' : 'dates'}</b><a href="archives.json" download>Download JSON</a></div>
-<p>Archive · ${dates[0]} to ${dates.at(-1)}. Partial periods are included. Missing dates are unknown.</p>
+<p>Range · ${first} to ${last}. ${gap}Partial periods are included. Missing dates are unknown.</p>
 <div class="scroll readings" tabindex="0" role="region" aria-label="Reported totals"><table><thead><tr><th>${year ? 'Month' : 'Year'}</th><th>Total</th><th aria-label="Relative to highest total"></th>${annual ? '' : '<th>Days listed</th>'}</tr></thead><tbody>${rows
     .reverse()
     .map(
@@ -62,5 +73,5 @@ export function sourceChart(id, record, year) {
         `<tr><td>${r.label}</td><td>${format(r.total)}</td><td><svg width="150" height="12" aria-hidden="true"><rect width="${(150 * r.total) / peak}" height="12" rx="3" fill="var(--brand)"/></svg></td>${annual ? '' : '<td>' + r.count + '</td>'}</tr>`,
     )
     .join('')}</tbody></table></div>
-<footer>${record.failed ? 'Last refresh failed. ' : ''}Retrieved ${new Date(record.retrieved).toUTCString()} · <a href="?view=Historical+Trends&amp;archive=${id}${year ? '&amp;year=' + year : ''}">Link to this view</a></footer></section>`
+<footer>${record.failed ? 'Last refresh failed. ' : stale ? 'Stale archive. ' : ''}Retrieved ${new Date(record.retrieved).toUTCString()} · <a href="?view=Historical+Trends&amp;archive=${id}${year ? '&amp;year=' + Number(year) : ''}">Link to this view</a></footer></section>`
 }
