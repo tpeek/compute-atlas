@@ -60,7 +60,9 @@ if __name__=='__main__':
         try:
             time.sleep(3)
             days=prime_graph(fetch(PRIME_GRAPH))
-            row["primeDays"]={k:days[k] for k in sorted(days)[-7:]}
+            # Keep full checkpoints within the rolling log even after the seed ages out.
+            checkpoint=any(len(h.get("primeDays",{})) >= 175 for h in history[-336:])
+            row["primeDays"]={k:days[k] for k in sorted(days)[-7:]} if checkpoint else days
         except Exception as error:
             row["primeError"]=type(error).__name__
             print("PrimeNet daily archive", type(error).__name__)
