@@ -149,6 +149,7 @@ test('daily queues distinguish empty, failed and repeated readings', async ({ pa
   const gaia = report.getByRole('row').filter({ hasText: 'Gaia@home' })
   await expect(gaia).toContainText('2 of 2 (100.0%)')
   await expect(gaia).toContainText('0 of 3 (0.0%)')
+  await expect(report.getByRole('link', { name: 'LODA' })).toHaveAttribute('href', '?id=loda')
   const denis = report.getByRole('row').filter({ hasText: 'DENIS@Home' })
   await expect(denis).toContainText('3 of 3 (100.0%)')
   await expect(denis.locator('td').first()).toHaveText('—')

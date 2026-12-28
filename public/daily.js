@@ -22,7 +22,9 @@ export function dailyReport(root, months, projects) {
       const heading = document.createElement('th')
       heading.scope = 'row'
       const link = document.createElement('a')
-      link.href = '?view=Historical+Trends&project=' + project.id
+      link.href = project.monitor
+        ? '?view=Historical+Trends&project=' + project.id
+        : '?id=' + project.id
       link.textContent = project.name
       heading.append(link)
       row.append(heading)
