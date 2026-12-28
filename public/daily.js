@@ -44,7 +44,8 @@ export function dailyReport(root, months, projects) {
   }
   async function load() {
     const current = ++request
-    const month = select.value
+    const month = months[select.selectedIndex]
+    if (!month) return
     const url = 'daily/' + month + '.json'
     scroll.hidden = download.hidden = date.disabled = true
     date.replaceChildren()
