@@ -558,3 +558,9 @@ input {
   display: inline-block;
   margin-top: 4px;
 }
+
+#daily-report th:first-child {
+  position: sticky;
+  left: 0;
+  box-shadow: 1px 0 var(--line);
+}

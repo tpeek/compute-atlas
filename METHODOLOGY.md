@@ -17,3 +17,9 @@ Availability is the fraction of distinct queue measurements above zero. It measu
 ## Historical series from primary sources
 
 For each archive, sum only the reported dates within a period. The coverage column counts those dates, including explicit zeros. Years and months with no measurements remain absent. Review coverage before comparing totals across periods, especially partial years. Project bibliography counts, model records and returned results measure different activities. See DATA_SOURCES.md for source definitions and limitations.
+
+## Daily queue report
+
+Group BOINC checks by the UTC completion day of the collection run. Only projects checked that day appear. The failure denominator includes every attempted check, even when all fail. Exclude invalid queue values and timestamps outside the interval from less than three hours before retrieval through retrieval itself. Without an upstream timestamp, use retrieval time. For repeated source timestamps within one day keep the last successful eligible reading. The same still-fresh report may appear on either side of midnight. Divide positive readings by distinct eligible readings. Minimum, peak and latest are sampled queue depths, never totals of tasks completed. The rolling chart has a separate observation window and can include older source reports.
+
+Monthly downloads combine the initial project snapshot with the production log by UTC run timestamp. Two early December 28, 2026 collections in that snapshot are absent from the production rolling log. Individual runs can cover different projects. Check the per-project denominators before comparing results.

@@ -1,3 +1,4 @@
+import { dailyReport } from './daily.js'
 import { processor, typeNames, macNames, shortlist } from './hardware.js'
 import { annualArchive, archiveInfo, buckets, sourceChart } from './archive.js'
 import { series } from './series.js'
@@ -473,7 +474,15 @@ $('main').innerHTML =
           )
           .join(
             '',
-          )}</select></label><label>Metric <select id="metric"></select></label><label>Time range <select id="days"><option value="1">24 hours</option><option value="7">7 days</option><option value="30" selected>30 days</option><option value="90">90 days</option><option value="180">180 days</option></select></label><label id="period" hidden>Year <select id="year"></select></label></div></section><div id="plot"></div><section><h2>Observation downloads</h2><p>All projects by UTC collection month, including failed checks. Months can be partial. <a href="history.json" download>Latest 2,160 runs or fewer (JSON)</a></p><div id="months" class="filters">Loading monthly files…</div></section>${evidenceIndex()}${chronology()}`,
+          )}</select></label><label>Metric <select id="metric"></select></label><label>Time range <select id="days"><option value="1">24 hours</option><option value="7">7 days</option><option value="30" selected>30 days</option><option value="90">90 days</option><option value="180">180 days</option></select></label><label id="period" hidden>Year <select id="year"></select></label></div></section><div id="plot"></div><section id="daily-report" hidden>
+<h2>Daily queue report</h2>
+<p>Compare BOINC projects by UTC collection day. Work available counts distinct readings with tasks ready. It estimates neither hours of availability nor device compatibility.</p>
+<div class="filters"><label>Report month <select id="report-month"></select></label><label>Collection day <select id="report-day"></select></label><a download hidden>Download month (JSON)</a></div>
+<p role="status"></p>
+<div class="scroll" tabindex="0" role="region" aria-label="Daily queue readings" hidden>
+<table><thead><tr><th>Project</th><th>Work available</th><th>Min ready</th><th>Peak ready</th><th>Last ready</th><th>Failed checks</th><th>Excluded checks</th></tr></thead><tbody></tbody></table></div>
+<p>Failed checks count against all attempts. Excluded checks had invalid values, future timestamps or data at least three hours old. Repeated timestamps count once per day. A dash means no usable reading.</p>
+</section><section><h2>Observation downloads</h2><p>All projects by UTC collection month, including failed checks. Months can be partial. <a href="history.json" download>Latest 2,160 runs or fewer (JSON)</a></p><div id="months" class="filters">Loading monthly files…</div></section>${evidenceIndex()}${chronology()}`,
         feed(events.filter((e) => e[1] !== 'seti')),
         feed(events),
         finder,
@@ -557,10 +566,12 @@ if (months) {
   try {
     const index = await (await fetch('months/index.json')).json()
     const links = []
+    const availableMonths = []
     for (const [month, count] of Object.entries(index).sort().reverse()) {
       if (!/^\d{4}-(0[1-9]|1[012])$/.test(month) || !Number.isSafeInteger(count) || count < 1)
         continue
       const link = document.createElement('a')
+      availableMonths.push(month)
       link.href = 'months/' + month + '.json'
       link.download = month + '.json'
       link.textContent = month + ' · ' + num(count) + (count === 1 ? ' run' : ' runs') + ' (JSON)'
@@ -568,6 +579,7 @@ if (months) {
     }
     if (!links.length) throw new Error('No monthly records')
     months.replaceChildren(...links)
+    dailyReport($('#daily-report'), availableMonths, projects)
   } catch {
     months.textContent = 'Monthly files unavailable. Use the rolling log above.'
   }
