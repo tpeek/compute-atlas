@@ -72,3 +72,5 @@ Choose GitHub Actions as the Pages source. The Observatory workflow publishes on
 After a local refresh run `python3 tools/recent.py` to update the compact overview dataset. Pages runs this automatically. The latest attempt and last valid reading per source are retained for fast loading. Project and trend pages read the full rolling history. Daily independent reports are logged separately from hourly BOINC results.
 
 Run `python3 tools/archives.py` for due source updates. The observations branch persists archives.json alongside history.json. Source archives appear in Historical Trends with annual summaries, monthly drilldown for daily series and permanent links. The site's committed JSON is a bootstrap snapshot. Live observations take precedence during deployment.
+
+Run `python3 tools/months.py` after collection to rebuild the [monthly index](https://distributed-computing.tylerpeek.com/months/index.json). The observations branch retains month files across rolling log rotation. Each file contains the same run objects as history.json.

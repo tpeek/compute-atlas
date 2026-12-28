@@ -21,6 +21,9 @@ jobs:
           if git ls-remote --heads origin observations > "$RUNNER_TEMP/refs"; then
             if test -s "$RUNNER_TEMP/refs"; then
               git fetch origin observations
+              if git cat-file -e FETCH_HEAD:months 2>/dev/null; then
+                git archive FETCH_HEAD months | tar -x -C public
+              fi
               git show FETCH_HEAD:history.json > public/history.json
               if git cat-file -e FETCH_HEAD:archives.json 2>/dev/null; then
                 git show FETCH_HEAD:archives.json > "$RUNNER_TEMP/stored.json"
@@ -42,15 +45,16 @@ jobs:
         if: github.event_name != 'push'
       - run: python3 tools/archives.py
         if: github.event_name != 'push'
+      - run: python3 tools/months.py
       - run: python3 -m unittest discover -s tests -p 'test*.py'
       - name: Archive new samples
         if: github.event_name != 'push'
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          blob=$(git hash-object -w public/history.json)
-          archive=$(git hash-object -w public/archives.json)
-          tree=$(printf '100644 blob %s\tarchives.json\n100644 blob %s\thistory.json\n' "$archive" "$blob" | git mktree)
+          export GIT_INDEX_FILE="$RUNNER_TEMP/atlas.index"
+          git --work-tree="$PWD/public" add -f -- history.json archives.json months
+          tree=$(git write-tree)
           commit=$(git commit-tree "$tree" ${BASE:+-p "$BASE"} -m "Record hourly observation")
           git push origin "$commit:refs/heads/observations"
       - run: python3 tools/recent.py

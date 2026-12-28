@@ -473,7 +473,7 @@ $('main').innerHTML =
           )
           .join(
             '',
-          )}</select></label><label>Metric <select id="metric"></select></label><label>Time range <select id="days"><option value="1">24 hours</option><option value="7">7 days</option><option value="30" selected>30 days</option><option value="90">90 days</option><option value="180">180 days</option></select></label><label id="period" hidden>Year <select id="year"></select></label></div></section><div id="plot"></div>${evidenceIndex()}${chronology()}`,
+          )}</select></label><label>Metric <select id="metric"></select></label><label>Time range <select id="days"><option value="1">24 hours</option><option value="7">7 days</option><option value="30" selected>30 days</option><option value="90">90 days</option><option value="180">180 days</option></select></label><label id="period" hidden>Year <select id="year"></select></label></div></section><div id="plot"></div><section><h2>Observation downloads</h2><p>All projects by UTC collection month, including failed checks. Months can be partial. <a href="history.json" download>Latest 2,160 runs or fewer (JSON)</a></p><div id="months" class="filters">Loading monthly files…</div></section>${evidenceIndex()}${chronology()}`,
         feed(events.filter((e) => e[1] !== 'seti')),
         feed(events),
         finder,
@@ -551,3 +551,24 @@ if ($('#processor') && Object.hasOwn(typeNames, params.get('processor')))
   $('#processor').value = params.get('processor')
 document.oninput = update
 update()
+
+const months = $('#months')
+if (months) {
+  try {
+    const index = await (await fetch('months/index.json')).json()
+    const links = []
+    for (const [month, count] of Object.entries(index).sort().reverse()) {
+      if (!/^\d{4}-(0[1-9]|1[012])$/.test(month) || !Number.isSafeInteger(count) || count < 1)
+        continue
+      const link = document.createElement('a')
+      link.href = 'months/' + month + '.json'
+      link.download = month + '.json'
+      link.textContent = month + ' · ' + num(count) + (count === 1 ? ' run' : ' runs') + ' (JSON)'
+      links.push(link)
+    }
+    if (!links.length) throw new Error('No monthly records')
+    months.replaceChildren(...links)
+  } catch {
+    months.textContent = 'Monthly files unavailable. Use the rolling log above.'
+  }
+}
