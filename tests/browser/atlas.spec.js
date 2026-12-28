@@ -43,3 +43,10 @@ test('historical daily archive uses dated reports and switches windows', async (
   await expect(page.locator('#plot tbody tr').first()).toContainText('2026-12-27')
   await expect(page.locator('#plot tbody tr').first()).toContainText('15')
 })
+test('historical values are keyboard reachable', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-28T18:00:00Z'))
+  await page.goto('/?view=Historical+Trends')
+  const region = page.getByRole('region', { name: 'Historical readings' })
+  await region.focus()
+  await expect(region).toBeFocused()
+})

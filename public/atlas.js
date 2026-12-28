@@ -246,7 +246,7 @@ ${
 `
     : '<p>Only one time point to show. The chart will appear when a second is available.</p>'
 }
-<div class="scroll readings"><table><thead><tr><th>Observation or retrieval</th><th>${label}</th></tr></thead><tbody>${display
+<div class="scroll readings" tabindex="0" role="region" aria-label="Historical readings"><table><thead><tr><th>Observation or retrieval</th><th>${label}</th></tr></thead><tbody>${display
         .reverse()
         .map(([t, v]) => `<tr><td>${timeLabel(t)}</td><td>${num(v)}</td></tr>`)
         .join('')}</tbody></table></div>`
