@@ -673,8 +673,15 @@
         "url": "https://www.distributed.net/News",
         "note": "The team reported completion of its 25-mark search.",
         "reviewed": "2026-12-28"
+      },
+      "start": {
+        "date": "2000-08-01",
+        "url": "https://www.distributed.net/News",
+        "note": "Distribution of OGR-25 work began after the first pass of OGR-24.",
+        "reviewed": "2026-12-28"
       }
-    }
+    },
+    "start": 2000
   },
   {
     "id": "ogr27",
@@ -1268,5 +1275,65 @@
     "source": "https://github.com/AndyGrant/OpenBench",
     "systems": [],
     "summary": "Test chess engine changes across the Grantnet volunteer worker pool. Other OpenBench installations are excluded"
+  },
+  {
+    "id": "ogr24",
+    "name": "OGR-24",
+    "platform": "distributed.net",
+    "category": "Mathematics",
+    "state": "Completed",
+    "systems": [],
+    "source": "https://www.distributed.net/News",
+    "url": "https://www.distributed.net/",
+    "summary": "Prove the shortest possible length of a Golomb ruler with 24 marks",
+    "end": 2004,
+    "evidence": {
+      "end": {
+        "date": "2004-10-13",
+        "url": "https://www.distributed.net/News",
+        "note": "The final OGR-24 work unit was returned.",
+        "reviewed": "2026-12-28"
+      }
+    }
+  },
+  {
+    "id": "ogr26",
+    "name": "OGR-26",
+    "platform": "distributed.net",
+    "category": "Mathematics",
+    "state": "Completed",
+    "systems": [],
+    "source": "https://www.distributed.net/News",
+    "url": "https://www.distributed.net/",
+    "summary": "Prove the shortest possible length of a Golomb ruler with 26 marks",
+    "end": 2009,
+    "evidence": {
+      "end": {
+        "date": "2009-02-24",
+        "url": "https://www.distributed.net/News",
+        "note": "The project confirmed receipt of the last OGR-26 work unit.",
+        "reviewed": "2026-12-28"
+      }
+    }
+  },
+  {
+    "id": "ogr28",
+    "name": "OGR-28",
+    "platform": "distributed.net",
+    "category": "Mathematics",
+    "state": "Completed",
+    "systems": [],
+    "source": "https://www.distributed.net/News",
+    "url": "https://www.distributed.net/",
+    "summary": "Prove the shortest possible length of a Golomb ruler with 28 marks",
+    "end": 2022,
+    "evidence": {
+      "end": {
+        "date": "2022-11-23",
+        "url": "https://www.distributed.net/News",
+        "note": "The team completed its exhaustive search for 28 marks.",
+        "reviewed": "2026-12-28"
+      }
+    }
   }
 ]

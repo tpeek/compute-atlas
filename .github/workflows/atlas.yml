@@ -23,7 +23,15 @@ jobs:
               git fetch origin observations
               git show FETCH_HEAD:history.json > public/history.json
               if git cat-file -e FETCH_HEAD:archives.json 2>/dev/null; then
-                git show FETCH_HEAD:archives.json > public/archives.json
+                git show FETCH_HEAD:archives.json > "$RUNNER_TEMP/stored.json"
+                python3 - "$RUNNER_TEMP/stored.json" <<'PYTHON'
+          import json, sys
+          from pathlib import Path
+          from tools.archives import restore
+          path = Path('public/archives.json')
+          merged = restore(json.loads(path.read_text()), json.loads(Path(sys.argv[1]).read_text()))
+          path.write_text(json.dumps(merged, separators=(',', ':')))
+          PYTHON
               fi
               echo "BASE=$(git rev-parse FETCH_HEAD)" >> "$GITHUB_ENV"
             fi

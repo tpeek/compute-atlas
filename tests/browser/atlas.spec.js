@@ -114,3 +114,11 @@ test('project directory can filter CPU-only listings', async ({ page }) => {
   await page.locator('#processor').selectOption('mixed')
   await expect(page.locator('tbody')).toContainText('World Community Grid')
 })
+test('GIMPS discovery archive preserves daily activity controls', async ({ page }) => {
+  await page.goto('/?view=Historical+Trends&archive=gimps&year=2008')
+  await expect(page.locator('#plot h2')).toHaveText('Mersenne prime discoveries')
+  await expect(page.locator('#plot tbody tr')).toHaveCount(2)
+  await expect(page.locator('#plot')).toContainText('2008-08')
+  await page.locator('#metric').selectOption('newUsers')
+  await expect(page.locator('#days')).toBeVisible()
+})

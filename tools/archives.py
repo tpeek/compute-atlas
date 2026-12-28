@@ -66,7 +66,21 @@ def leela(body):
     return dict(Counter(d for d in models.values() if d>boundary))
 
 
+def discoveries(body):
+    entries = re.findall(r'class="bold">(\d{4}-\d\d-\d\d)</span>[^<]*?discovered the (\d+)\w+ known Mersenne prime', body)
+    ranks = sorted(int(rank) for _, rank in entries)
+    if not ranks or ranks != list(range(35, 35 + len(entries))):
+        raise ValueError('missing or duplicate GIMPS discovery')
+    return dict(Counter(date.fromisoformat(day).isoformat() for day, _ in entries))
+
+
+def restore(seed, stored):
+    # Preserve observations while allowing new series to ship on push.
+    return {key: stored.get(key, record) for key, record in seed.items()}
+
+
 SOURCES = {
+    'gimps': ('https://www.mersenne.org/various/history.php', discoveries),
     'worldcommunitygrid': ('https://www.worldcommunitygrid.org/stat/viewGlobalHistory.do?numRecordsPerPage=365', grid),
     'katago': ('https://katagotraining.org/api/networks-for-elo/?run__name=kata1', kata),
     'folding': ('https://www.foldingathome.org/science/papers', publications),
@@ -80,7 +94,7 @@ def merge(key, previous, data, stamp):
     if not rows or any(type(n) is not int or n<0 for n in rows.values()):
         raise ValueError('missing or invalid values')
     old = previous['values']
-    if key in ('folding','katago'):
+    if key in ('folding','katago','gimps'):
         if sum(rows.values()) < .95*sum(old.values()) or not set(old).issubset(rows):
             raise ValueError('incomplete collection')
     elif max(rows)<max(old) or len(rows)<5:
@@ -92,7 +106,7 @@ def refresh(archive, fetch, now):
     for key,(url,parse) in SOURCES.items():
         item=archive[key]
         last=datetime.fromisoformat(item.get('attempt',item['retrieved']))
-        if 'attempt' in item and now-last < timedelta(hours=168 if key=='folding' else 24):
+        if 'attempt' in item and now-last < timedelta(hours=168 if key in ('folding','gimps') else 24):
             continue
         item['attempt']=now.isoformat()
         try:
