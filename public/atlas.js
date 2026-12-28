@@ -1,3 +1,4 @@
+import { archiveInfo, buckets, sourceChart } from './archive.js'
 import { series } from './series.js'
 const query = new URLSearchParams(location.search)
 const full = query.get('view') === 'Historical Trends' || query.has('id')
@@ -193,6 +194,16 @@ const queueMetrics = {
   validation: 'Awaiting validation',
   assimilation: 'Awaiting assimilation',
 }
+const archives =
+  page === 5
+    ? await fetch('archives.json')
+        .then((r) => r.json())
+        .catch(() => ({}))
+    : {}
+const archiveId = Object.keys(archiveInfo).find((k) => k === params.get('archive'))
+function archiveLink(p) {
+  return '<a href="?view=Historical+Trends&amp;archive=' + p.id + '">' + p.name + '</a>'
+}
 const primeMetrics = { tflops: 'Estimated TFLOP/s', newUsers: 'New user accounts' }
 const primeDates =
   page === 5 || project?.id === 'gimps' ? (await (await fetch('primenet.json')).json()).days : {}
@@ -201,6 +212,8 @@ const dailyHistory = Object.entries(primeDates).map(([date, data]) => ({
   networks: { gimps: { time: date + 'T00:00:00Z', ...data } },
 }))
 function measures(p) {
+  if (archiveInfo[p.id])
+    return { ...(networkMetrics[p.id] || {}), archive: archiveInfo[p.id][0] + ' · archive' }
   return p.id === 'gimps'
     ? { ...primeMetrics, ...networkMetrics.gimps }
     : networkMetrics[p.id] || queueMetrics
@@ -335,7 +348,7 @@ function independent() {
 
 function detail(p) {
   let d = p.last
-  return `<section><h2>${p.category} · ${p.platform}</h2><p>${p.summary}.<br>${p.sponsor || ''}</p><p>Lifecycle · ${p.state || 'Unknown'}<br>Listed support · ${p.systems.join(', ') || 'Unknown'}</p>${p.id === 'worldcommunitygrid' ? '<p>Campaigns include <a href="https://www.worldcommunitygrid.org/about_us/article.s?articleId=711">Help Stop TB</a> and <a href="https://worldcommunitygrid.org/research/cep2/researchers.s">Clean Energy Project 2</a>.</p>' : ''}<a href="${p.source}">Registry source ↗</a>${p.url ? ' · <a href="' + p.url + '">Project website ↗</a>' : ''}${recordDates(p)}${!p.state && p.platform === 'BOINC' ? '<p>To participate, <a href="https://boinc.berkeley.edu/download.php">install BOINC</a>, choose Add project and confirm current requirements on the project website.</p>' : ''}</section>
+  return `<section><h2>${p.category} · ${p.platform}</h2><p>${p.summary}.<br>${p.sponsor || ''}</p><p>Lifecycle · ${p.state || 'Unknown'}<br>Listed support · ${p.systems.join(', ') || 'Unknown'}</p>${p.id === 'worldcommunitygrid' ? '<p>Campaigns include <a href="https://www.worldcommunitygrid.org/about_us/article.s?articleId=711">Help Stop TB</a> and <a href="https://worldcommunitygrid.org/research/cep2/researchers.s">Clean Energy Project 2</a>.</p>' : ''}<a href="${p.source}">Registry source ↗</a>${p.url ? ' · <a href="' + p.url + '">Project website ↗</a>' : ''}${recordDates(p)}${archiveInfo[p.id] ? '<p>Historical records · ' + archiveLink(p) + '</p>' : ''}${!p.state && p.platform === 'BOINC' ? '<p>To participate, <a href="https://boinc.berkeley.edu/download.php">install BOINC</a>, choose Add project and confirm current requirements on the project website.</p>' : ''}</section>
 ${networkMetrics[p.id] ? networkPanel(p) + trend(p, 30, Object.keys(measures(p))[0]) : `<section><h2>Work status · ${status(p)}</h2>${d ? `<p>${d.observed ? 'Task data ' + fmt(d.observed) + ' · ' : ''}Retrieved ${fmt(d.time)}</p>${['Tasks ready', 'In progress', 'Accounts with recent credit', 'Hosts with recent credit', 'Reported GFLOPS (estimate)', 'Work units awaiting validation', 'Work units awaiting assimilation'].map((t, i) => `<div class="row">${t}<b>${num(d[['ready', 'running', 'users', 'hosts', 'gflops', 'validation', 'assimilation'][i]])}</b></div>`).join('')}<a href="${d.url}">Server report ↗</a>` : 'No validated sample.'}${typeof latest.results[p.id] === 'string' ? '<p>Latest check unsuccessful. Service availability unknown.</p>' : ''}</section>${trend(p)}`}${feed(events.filter((e) => e[1] === p.id))}`
 }
 const directory = `<section>${filter}<div id="rows"></div></section>`
@@ -346,7 +359,7 @@ const intro = [
   'Independent network reports refresh daily. Queue totals below cover BOINC only.',
   'Ready tasks show immediate opportunity. Sustained need requires more evidence.',
   'Selected published results, with no ranking of future benefit.',
-  'Explore recorded work availability by project.',
+  'Explore project activity, research output and computing history.',
   'Selected discoveries and completed searches.',
   'Curated project announcements and research reports.',
   'Find projects with work for your hardware.',
@@ -367,21 +380,24 @@ $('main').innerHTML =
         independent() + cards() + directory,
         `<section><h2>Compute Need Index · Unrated</h2><p>No verified current resource requests are recorded. A high rating requires sustained work, operational readiness and a documented shortage. Queue size alone cannot establish urgency or marginal benefit.</p>${table(ready)}</section>`,
         feed(events.filter((e) => [2010, 2021].includes(e[0]))),
-        `<section><div class="filters"><label>Project <select id="which">${projects
-          .filter((p) => p.monitor || networkMetrics[p.id])
+        `<section><h2>Historical data</h2><p>Source archives · ${projects
+          .filter((p) => archiveInfo[p.id])
+          .map(archiveLink)
+          .join(' · ')}</p><div class="filters"><label>Project <select id="which">${projects
+          .filter((p) => p.monitor || networkMetrics[p.id] || archiveInfo[p.id])
           .map(
             (p) =>
               '<option value="' +
               p.id +
               '" ' +
-              (p.id === (params.get('project') || 'gimps') ? 'selected' : '') +
+              (p.id === (archiveId || params.get('project') || 'gimps') ? 'selected' : '') +
               '>' +
               p.name +
               '</option>',
           )
           .join(
             '',
-          )}</select></label><label>Metric <select id="metric"></select></label><label>Time range <select id="days"><option value="1">24 hours</option><option value="7">7 days</option><option value="30" selected>30 days</option><option value="90">90 days</option><option value="180">180 days</option></select></label></div></section><div id="plot"></div>${evidenceIndex()}${chronology()}`,
+          )}</select></label><label>Metric <select id="metric"></select></label><label>Time range <select id="days"><option value="1">24 hours</option><option value="7">7 days</option><option value="30" selected>30 days</option><option value="90">90 days</option><option value="180">180 days</option></select></label><label id="period" hidden>Year <select id="year"></select></label></div></section><div id="plot"></div>${evidenceIndex()}${chronology()}`,
         feed(events.filter((e) => e[1] !== 'seti')),
         feed(events),
         finder,
@@ -417,6 +433,23 @@ function update() {
       metric.innerHTML = Object.entries(measures(p))
         .map(([k, t]) => '<option value="' + k + '">' + t + '</option>')
         .join('')
+      if (archiveId === p.id) metric.value = 'archive'
+      const years = buckets(archives[p.id]?.values || {})
+        .map((r) => r.label)
+        .reverse()
+      $('#year').innerHTML = '<option value="">All years</option>' + opts(years)
+      if (p.id === archiveId && years.includes(params.get('year')))
+        $('#year').value = params.get('year')
+    }
+    $('#days').parentElement.hidden = metric.value === 'archive'
+    $('#period').hidden = metric.value !== 'archive' || p.id === 'folding'
+    if (metric.value === 'archive') {
+      $('#plot').innerHTML = sourceChart(
+        p.id,
+        archives[p.id],
+        $('#period').hidden ? '' : $('#year').value,
+      )
+      return
     }
     const long = $('#days option[value="180"]')
     long.disabled = !(metric.value in primeMetrics)

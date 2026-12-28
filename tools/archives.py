@@ -1,0 +1,112 @@
+"""Backfill from primary publications and refresh independently of queue telemetry."""
+import html
+import json
+import re
+import unicodedata
+from collections import Counter
+from datetime import date, datetime, timezone, timedelta
+from pathlib import Path
+
+
+def grid(body):
+    text = ' '.join(re.sub('<[^>]*>', ' ', body).split())
+    if 'Results returned' not in text:
+        raise ValueError('missing header')
+    data = {}
+    for day, value in re.findall(r'(\d+/\d+/\d{4}) \d+:\d+:\d+:\d+:\d+ [\d,]+ ([\d,]+)', text):
+        key = datetime.strptime(day, '%m/%d/%Y').date().isoformat()
+        if key in data or not re.fullmatch(r'\d+|\d{1,3}(,\d{3})+', value):
+            raise ValueError('invalid or duplicate WCG result count')
+        data[key] = int(value.replace(',', ''))
+    return data
+
+
+def publications(body):
+    titles = {}
+    for year, section in re.findall(r'class="papers-year__title">(\d{4})</h3>(.*?)</section>', body, re.S):
+        for raw in re.findall(r'class="papers__title"[^>]*>(.*?)</a>', section, re.S):
+            title = html.unescape(re.sub('<[^>]*>', '', raw))
+            key = ''.join(c for c in unicodedata.normalize('NFKC',title).casefold() if c.isalnum())
+            if key:
+                titles[key] = min(titles.get(key,year), year)
+    return dict(Counter(titles.values()))
+
+
+def kata(body):
+    models = {}
+    for row in json.loads(body):
+        name = row['name']
+        if not name.startswith(('kata1-', 'kata-')) or name in models:
+            raise ValueError('unexpected model ID')
+        stamp = datetime.fromisoformat(row['created_at'].replace('Z','+00:00'))
+        if stamp.tzinfo is None:
+            raise ValueError('missing offset')
+        models[name] = stamp.astimezone(timezone.utc).date().isoformat()
+    return dict(Counter(models.values()))
+
+
+def leela_models(body):
+    models = {}
+    for tr in re.findall('<tr>(.*?)</tr>',body,re.S):
+        cells = re.findall('<td>(.*?)</td>',tr,re.S)
+        if len(cells)!=9 or not cells[0].isdigit():
+            continue
+        stamp = datetime.strptime(html.unescape(cells[7]),'%Y-%m-%d %H:%M:%S %z')
+        if cells[0] in models:
+            raise ValueError('duplicate network')
+        models[cells[0]] = stamp.astimezone(timezone.utc).date().isoformat()
+    return models
+
+
+def leela(body):
+    models = leela_models(body)
+    if not models:
+        return {}
+    boundary = min(models.values())
+    return dict(Counter(d for d in models.values() if d>boundary))
+
+
+SOURCES = {
+    'worldcommunitygrid': ('https://www.worldcommunitygrid.org/stat/viewGlobalHistory.do?numRecordsPerPage=365', grid),
+    'katago': ('https://katagotraining.org/api/networks-for-elo/?run__name=kata1', kata),
+    'folding': ('https://www.foldingathome.org/science/papers', publications),
+    'leelachesszero': ('https://training.lczero.org/networks/?show_all=1', leela)
+}
+
+
+def merge(key, previous, data, stamp):
+    annual = key=='folding'
+    rows = {day:n for day,n in data.items() if annual or day<stamp[:10]}
+    if not rows or any(type(n) is not int or n<0 for n in rows.values()):
+        raise ValueError('missing or invalid values')
+    old = previous['values']
+    if key in ('folding','katago'):
+        if sum(rows.values()) < .95*sum(old.values()) or not set(old).issubset(rows):
+            raise ValueError('incomplete collection')
+    elif max(rows)<max(old) or len(rows)<5:
+        raise ValueError('stale or truncated collection')
+    return {**previous,'values':dict(sorted((old|rows).items())),'retrieved':stamp,'failed':False}
+
+
+def refresh(archive, fetch, now):
+    for key,(url,parse) in SOURCES.items():
+        item=archive[key]
+        last=datetime.fromisoformat(item.get('attempt',item['retrieved']))
+        if 'attempt' in item and now-last < timedelta(hours=168 if key=='folding' else 24):
+            continue
+        item['attempt']=now.isoformat()
+        try:
+            data=parse(fetch(url))
+            archive[key]=merge(key,item,data,datetime.now(timezone.utc).isoformat())
+            print(key,len(data),'archive rows')
+        except Exception as error:
+            print(key,type(error).__name__)
+            item['failed']=True
+
+
+if __name__=='__main__':
+    from observe import fetch
+    path=Path('public/archives.json')
+    archive=json.loads(path.read_text())
+    refresh(archive,fetch,datetime.now(timezone.utc))
+    path.write_text(json.dumps(archive,separators=(',',':')))

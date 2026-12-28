@@ -1,0 +1,66 @@
+export const archiveInfo = {
+  worldcommunitygrid: [
+    'Results returned',
+    'Public launch onward. A result is a returned computation, not necessarily a unique scientific task. Dates absent from the report are excluded.',
+  ],
+  folding: [
+    'Distinct publication titles',
+    'Counts the project bibliography, including related research. Repeated normalized titles count once under their earliest listed year. This is not a count of verified discoveries.',
+  ],
+  katago: [
+    'Training network records',
+    'Creation dates of distinct named entries in the kata1 rating archive, including the initial model. Counts describe listed models, not training games.',
+  ],
+  leelachesszero: [
+    'Chess network records',
+    'Distinct numbered networks by UTC date in the project index. Only dates with listed networks contribute.',
+  ],
+}
+const format = (n) => n.toLocaleString('en-US')
+const sourceUrls = {
+  worldcommunitygrid:
+    'https://www.worldcommunitygrid.org/stat/viewGlobalHistory.do?numRecordsPerPage=365',
+  folding: 'https://www.foldingathome.org/science/papers',
+  katago: 'https://katagotraining.org/api/networks-for-elo/?run__name=kata1',
+  leelachesszero: 'https://training.lczero.org/networks/?show_all=1',
+}
+export function buckets(values, year = '') {
+  const groups = new Map()
+  for (const [day, value] of Object.entries(values)) {
+    if (
+      !day.startsWith(year) ||
+      !/^\d{4}(-\d{2}-\d{2})?$/.test(day) ||
+      !Number.isSafeInteger(value) ||
+      value < 0
+    )
+      continue
+    const label = day.slice(0, year ? 7 : 4)
+    const r = groups.get(label) || { label, total: 0, count: 0 }
+    r.total += value
+    r.count++
+    groups.set(label, r)
+  }
+  return [...groups.values()].sort((a, b) => a.label.localeCompare(b.label))
+}
+export function sourceChart(id, record, year) {
+  const [name, note] = archiveInfo[id]
+  if (!record) return '<section>Archive unavailable. Try again later.</section>'
+  const rows = buckets(record.values, year)
+  if (!rows.length) return '<section>No source records in this period.</section>'
+  const peak = Math.max(1, ...rows.map((r) => r.total))
+  const sum = rows.reduce((a, r) => a + r.total, 0)
+  const count = rows.reduce((a, r) => a + r.count, 0)
+  const annual = id === 'folding'
+  const dates = Object.keys(record.values).sort()
+  return `<section><div class="row"><h2>${name}</h2><a href="${sourceUrls[id]}">Primary source ↗</a></div>
+<p>${note}</p><div class="row"><b>${format(sum)} total · ${format(count)} reported ${annual ? 'years' : 'dates'}</b><a href="archives.json" download>Download JSON</a></div>
+<p>Archive · ${dates[0]} to ${dates.at(-1)}. Partial periods are included. Missing dates are unknown.</p>
+<div class="scroll readings" tabindex="0" role="region" aria-label="Reported totals"><table><thead><tr><th>${year ? 'Month' : 'Year'}</th><th>Total</th><th aria-label="Relative to highest total"></th>${annual ? '' : '<th>Days listed</th>'}</tr></thead><tbody>${rows
+    .reverse()
+    .map(
+      (r) =>
+        `<tr><td>${r.label}</td><td>${format(r.total)}</td><td><svg width="150" height="12" aria-hidden="true"><rect width="${(150 * r.total) / peak}" height="12" rx="3" fill="var(--brand)"/></svg></td>${annual ? '' : '<td>' + r.count + '</td>'}</tr>`,
+    )
+    .join('')}</tbody></table></div>
+<footer>${record.failed ? 'Last refresh failed. ' : ''}Retrieved ${new Date(record.retrieved).toUTCString()} · <a href="?view=Historical+Trends&amp;archive=${id}${year ? '&amp;year=' + year : ''}">Link to this view</a></footer></section>`
+}

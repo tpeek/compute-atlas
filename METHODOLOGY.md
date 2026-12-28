@@ -13,3 +13,7 @@ Need remains unrated until sustained demand, reliable dispatch and a dated reque
 Choose a rolling 24-hour, 7-day, 30-day or 90-day window. UTC retrieval times determine attempts and failures. For charts, use the source observation timestamp when present and retrieval time otherwise. Keep the final report per timestamp and omit observations outside the window. Show all distinct readings over 24 hours and the final available reading per UTC date for longer ranges. No interpolation. A date without a report contributes no measurement.
 
 Availability is the fraction of distinct queue measurements above zero. It measures sampled availability, not uptime. First-to-last change is 100 times the difference divided by the first reading. It is undefined with fewer than two readings or a zero baseline. A seven-day network series contains overlapping windows. Never sum them. The year register reports known launch and ending dates only. Sparse dates cannot establish the number active in any year.
+
+## Historical series from primary sources
+
+For each archive, sum only the reported dates within a period. The coverage column counts those dates, including explicit zeros. Years and months with no measurements remain absent. Review coverage before comparing totals across periods, especially partial years. Project bibliography counts, model records and returned results measure different activities. See DATA_SOURCES.md for source definitions and limitations.
