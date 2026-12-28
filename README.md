@@ -74,3 +74,5 @@ After a local refresh run `python3 tools/recent.py` to update the compact overvi
 Run `python3 tools/archives.py` for due source updates. The observations branch persists archives.json alongside history.json. Source archives appear in Historical Trends with annual summaries, monthly drilldown for daily series and permanent links. The site's committed JSON is a bootstrap snapshot. Live observations take precedence during deployment.
 
 Run `python3 tools/months.py` after collection to rebuild the [monthly index](https://distributed-computing.tylerpeek.com/months/index.json). The observations branch retains month files across rolling log rotation. Each file contains the same run objects as history.json.
+
+Run `python3 tools/queue_daily.py` after updating months. It rebuilds daily/YYYY-MM.json from raw monthly files for the Daily queue report in Historical Trends.

@@ -46,6 +46,7 @@ jobs:
       - run: python3 tools/archives.py
         if: github.event_name != 'push'
       - run: python3 tools/months.py
+      - run: python3 tools/queue_daily.py
       - run: python3 -m unittest discover -s tests -p 'test*.py'
       - name: Archive new samples
         if: github.event_name != 'push'

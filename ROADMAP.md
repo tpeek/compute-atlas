@@ -19,3 +19,5 @@ Next prioritize primary-source confirmation of historical dates, more non-BOINC 
 The event evidence index, KataGo and Grantnet collectors, and four additional primary-source archives are available. Next audit remaining provisional dates against institutional archives, review Feed and DOI coverage, and add interrupted-run recovery beyond the latest index pages. Keep separate source windows and confidence labels for any additional measures.
 
 The registry now covers completed OGR searches for 24 through 28 marks. GIMPS discoveries and Oxford climate citations have separate weekly archives. Future reviews should distinguish cited background work from publications directly using volunteer runs and retain the original annual counts for comparison.
+
+Monthly run downloads and daily BOINC queue reports now cover retained runs. Next compare paired queue readings over equal windows and review source update frequencies before using comparisons for recommendations.
