@@ -47,3 +47,9 @@ The job checks the publication archive weekly and the other series daily. On sub
 The December 28, 2026 BOINC directory snapshot supplies per-platform build descriptions. Classify a project as CPU only listed when a CPU build is listed and no GPU builds are listed anywhere. This is a catalog classification, not a performance claim or a guarantee about future applications. Project application records take precedence. For example, World Community Grid lists GPU builds in its own application catalog. Missing support remains unknown. The two Mac filters use explicit arm64-apple-darwin and Mac OS X 64-bit CPU records respectively, without inferring translation support. The generic Mac OS option includes older listings. A positive project queue may still lack compatible tasks. Hardware metadata is reviewed manually.
 
 BOINC Central now uses the same monitored status endpoint as other BOINC projects. LODA is excluded from recommendations following its shutdown announcement.
+
+### Discovery dates and completed searches
+
+[GIMPS history](https://www.mersenne.org/various/history.php) supplies discovery dates beginning with the 35th known Mersenne prime. The weekly collector checks contiguous discovery numbers, groups by reported calendar date and preserves the previous archive on failure. Discovery order can differ from exponent order. PrimeNet activity remains separate.
+
+[distributed.net news](https://www.distributed.net/News) documents OGR-24 through OGR-28 completion and the start of OGR-25 distribution. The July 2000 restart refers to the broader effort and is excluded as an individual launch date.

@@ -1,4 +1,8 @@
 export const archiveInfo = {
+  gimps: [
+    'Mersenne prime discoveries',
+    'Discovery dates reported by GIMPS since its first find in 1996. Only dates with discoveries appear. These counts do not measure computing activity.',
+  ],
   worldcommunitygrid: [
     'Results returned',
     'Public launch onward. A result is a returned computation, not necessarily a unique scientific task. Dates absent from the report are excluded.',
@@ -18,6 +22,7 @@ export const archiveInfo = {
 }
 const format = (n) => n.toLocaleString('en-US')
 const sourceUrls = {
+  gimps: 'https://www.mersenne.org/various/history.php',
   worldcommunitygrid:
     'https://www.worldcommunitygrid.org/stat/viewGlobalHistory.do?numRecordsPerPage=365',
   folding: 'https://www.foldingathome.org/science/papers',
@@ -61,7 +66,8 @@ export function sourceChart(id, record, year) {
     ? 1 + Math.round((Date.parse(last) - Date.parse(first)) / 86400000) - count
     : 0
   const gap = grid ? format(missing) + ' unreported days in this range. ' : ''
-  const stale = Date.now() - Date.parse(record.retrieved) > (annual ? 8 : 2) * 86400000
+  const stale =
+    Date.now() - Date.parse(record.retrieved) > (annual || id === 'gimps' ? 8 : 2) * 86400000
 
   return `<section><div class="row"><h2>${name}</h2><a href="${sourceUrls[id]}">Primary source ↗</a></div>
 <p>${note}</p><div class="row"><b>${format(sum)} total · ${format(count)} reported ${annual ? 'years' : 'dates'}</b><a href="archives.json" download>Download JSON</a></div>

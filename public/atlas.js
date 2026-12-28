@@ -220,10 +220,12 @@ const dailyHistory = Object.entries(primeDates).map(([date, data]) => ({
 }))
 function measures(p) {
   if (archiveInfo[p.id])
-    return { ...(networkMetrics[p.id] || {}), archive: archiveInfo[p.id][0] + ' · archive' }
-  return p.id === 'gimps'
-    ? { ...primeMetrics, ...networkMetrics.gimps }
-    : networkMetrics[p.id] || queueMetrics
+    return {
+      ...(p.id === 'gimps' ? primeMetrics : {}),
+      ...(networkMetrics[p.id] || {}),
+      archive: archiveInfo[p.id][0] + ' · archive',
+    }
+  return networkMetrics[p.id] || queueMetrics
 }
 function trend(p, days = 7, key = 'ready') {
   const independent = Boolean(networkMetrics[p.id])

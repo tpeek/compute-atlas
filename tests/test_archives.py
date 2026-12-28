@@ -2,7 +2,7 @@ from datetime import date, datetime, timezone
 import json
 from pathlib import Path
 import unittest
-from tools.archives import grid, publications, merge, kata, leela, refresh, SOURCES
+from tools.archives import discoveries, restore, grid, publications, merge, kata, leela, refresh, SOURCES
 
 
 class Archives(unittest.TestCase):
@@ -11,7 +11,7 @@ class Archives(unittest.TestCase):
         self.assertEqual(set(archive),set(SOURCES))
         for k, item in archive.items():
             self.assertEqual(item['source'],SOURCES[k][0])
-            self.assertGreaterEqual(len(item['values']),20)
+            self.assertGreaterEqual(len(item['values']),18 if k=='gimps' else 20)
             for day,n in item['values'].items():
                 self.assertIs(type(n),int)
                 self.assertGreaterEqual(n,0)
@@ -44,3 +44,11 @@ class Archives(unittest.TestCase):
         for key,item in archive.items():
             self.assertTrue(item['failed'])
             self.assertEqual(item['values'],original[key])
+
+    def test_seed_upgrade_and_discoveries(self):
+        self.assertEqual(restore({'old':1,'new':2},{'old':3}),{'old':3,'new':2})
+        row='<span class="bold">1996-11-13</span> &ndash; A discovered the 35th known Mersenne prime'
+        self.assertEqual(discoveries(row),{'1996-11-13':1})
+        for malformed in [row+row,row.replace('35th','36th'),row.replace('11-13','13-13')]:
+            with self.assertRaises(ValueError):
+                discoveries(malformed)
