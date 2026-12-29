@@ -27,3 +27,7 @@ Monthly downloads combine the initial project snapshot with the production log b
 ## Queue changes
 
 The two adjacent windows end at the UTC hour boundary at or before the last rolling collection. Each source hour contributes its last eligible ready count, using retrieval time when the source provides no timestamp. Later retrievals resolve ties. Exclude negative, invalid, future and three-hour-old or older readings at retrieval. Match hours by position in each window. Divide each sum by the same matched count and compute change from unrounded averages. A zero baseline has no percentage. Missing hours never imply zero. The rolling log can be shorter than the requested comparison.
+
+### Multi-computer electricity estimate
+
+For each group, multiply the number of computers by the additional watts per machine and the hours per day. Divide the sum by 1,000 to obtain daily kWh. Apply the shared flat rate to unrounded consumption for 30 and 365 days. This measures the estimated incremental cost of the workload. Cooling, tariffs that vary by hour and hardware wear are excluded. Numbers are examples until edited. Saving is optional and limited to the current browser. Forgetting a plan removes the saved copy and keeps the current inputs editable.

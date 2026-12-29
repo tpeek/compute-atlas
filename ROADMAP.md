@@ -27,3 +27,5 @@ Matched UTC queue comparisons and event-level source filters are live. Further w
 Scientific Impact includes reviewed DOI links and a searchable DOI and PubMed index. Future work includes cross-identifier deduplication, additional publication sources and more individually reviewed findings.
 
 Leela Zero has a closed model archive. RIPE Atlas has an aggregate measurement archive separate from computational throughput. Review additional geographic coverage and gaps before comparing country trends.
+
+Reviewed Mac application evidence and local multi-computer estimates are available. Expand build checks to additional platforms, verify application-level task supply and distinguish minimum OS requirements from tested compatibility. Future work includes optional logging of actual contributions.
