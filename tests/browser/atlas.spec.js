@@ -207,5 +207,8 @@ test('research links follow reviewed papers and the SETI pause cites Berkeley', 
       .locator('section')
       .filter({ hasText: 'SETI@home' })
       .getByText('Read source', { exact: false }),
-  ).toHaveAttribute('href', /setiathome.ssl.berkeley.edu.*85267/)
+  ).toHaveAttribute(
+    'href',
+    'https://setiathome.ssl.berkeley.edu/forum_thread.php?id=85267&postid=2035182',
+  )
 })
