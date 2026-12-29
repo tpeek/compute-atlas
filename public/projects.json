@@ -1403,5 +1403,24 @@
         "reviewed": "2026-12-29"
       }
     }
+  },
+  {
+    "id": "ripeatlas",
+    "name": "RIPE Atlas",
+    "category": "Computer science",
+    "platform": "Independent",
+    "url": "https://atlas.ripe.net/",
+    "source": "https://atlas.ripe.net/docs/faq/probes-hosts-anchors-sponsors/",
+    "systems": [],
+    "summary": "Hosts run hardware or software probes that measure Internet connectivity. This is a distributed measurement project, with no BOINC work queue",
+    "start": 2010,
+    "evidence": {
+      "start": {
+        "date": "2010-11-15",
+        "url": "https://labs.ripe.net/author/stephen_strowes/ipv6-launchiversary-the-view-from-ripe-atlas-and-k-root/",
+        "note": "RIPE NCC records the official launch of the measurement network.",
+        "reviewed": "2026-12-29"
+      }
+    }
   }
 ]

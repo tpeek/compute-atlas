@@ -78,3 +78,5 @@ Run `python3 tools/months.py` after collection to rebuild the [monthly index](ht
 Run `python3 tools/queue_daily.py` after updating months. It rebuilds daily/YYYY-MM.json from raw monthly files for the Daily queue report in Historical Trends.
 
 The existing `python3 tools/archives.py` command also maintains public/citations.json. The observations branch retains this file. The Scientific Impact view loads it separately from the reviewed results.
+
+Run `python3 tools/probes.py` to check the weekly RIPEstat archive when due. The observations branch persists public/probes.json alongside the other datasets.

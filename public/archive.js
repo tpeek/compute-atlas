@@ -1,5 +1,9 @@
 export const annualArchive = (id) => ['folding', 'climatepredictionnet'].includes(id)
 export const archiveInfo = {
+  ripeatlas: [
+    'Connected probes by country',
+    'RIPEstat reports connected probes in three selected countries. Counts include network infrastructure and do not measure individual volunteers, CPU capacity or global coverage.',
+  ],
   leelazero: [
     'Go training network uploads',
     'Final Leela Zero index, including the initial network. Each numbered upload counts once on the calendar date shown by the server. The source gives no time zone. These are model records, not games.',
@@ -63,6 +67,7 @@ export function sourceChart(id, record, year) {
   if (!record) return '<section>Archive unavailable. Try again later.</section>'
   const rows = buckets(record.values, year)
   if (!rows.length) return '<section>No source records in this period.</section>'
+  if (id === 'ripeatlas') return probeTable(record, year, name, note)
   const peak = Math.max(1, ...rows.map((r) => r.total))
   const sum = rows.reduce((a, r) => a + r.total, 0)
   const count = rows.reduce((a, r) => a + r.count, 0)
@@ -91,4 +96,24 @@ export function sourceChart(id, record, year) {
     )
     .join('')}</tbody></table></div>
 <footer>${record.closed ? 'Final snapshot. ' : record.failed ? 'Last refresh failed. ' : stale ? 'Stale archive. ' : ''}Retrieved ${new Date(record.retrieved).toUTCString()} · <a href="?view=Historical+Trends&amp;archive=${id}${year ? '&amp;year=' + Number(year) : ''}">Link to this view</a></footer></section>`
+}
+
+function probeTable(record, year, name, note) {
+  const series = ['cc_jp', 'cc_nl', 'cc_us'].map((k) => buckets(record.countries[k], year))
+  const dates = Object.keys(record.values)
+    .filter((k) => /^\d{4}-\d\d-\d\d$/.test(k) && k.startsWith(year))
+    .sort()
+  const first = dates[0],
+    last = dates.at(-1)
+  const missing = 1 + Math.round((Date.parse(last) - Date.parse(first)) / 86400000) - dates.length
+  const average = (r) => (r.total / r.count).toLocaleString('en-US', { maximumFractionDigits: 1 })
+  const rows = series[0].map(
+    ({ label, count }, i) =>
+      `<tr><td>${label}</td>${series.map((s) => '<td>' + average(s[i]) + '</td>').join('')}<td>${count}</td></tr>`,
+  )
+  return `<section><div class="row"><h2>${name}</h2><a href="https://stat.ripe.net/docs/data-api/api-endpoints/atlas-probe-deployment">RIPE NCC source ↗</a></div>
+  <p>${note}</p>
+  <p>Mean connected probes on reported dates · ${first} to ${last}. ${format(dates.length)} dates reported and ${format(missing)} missing within this range. Partial periods are included. Gaps can bias averages.</p>
+  <div class="scroll readings" tabindex="0" role="region" aria-label="Average connected probes"><table><thead><tr><th>${year ? 'Month' : 'Year'}</th><th>Japan</th><th>Netherlands</th><th>United States</th><th>Days listed</th></tr></thead><tbody>${rows.reverse().join('')}</tbody></table></div>
+  <footer>${record.failed ? 'Last refresh failed. ' : Date.now() - Date.parse(record.retrieved) > 8 * 86400000 ? 'Stale archive. ' : ''}Retrieved ${new Date(record.retrieved).toUTCString()} · <a href="probes.json" download>Download JSON</a> · <a href="?view=Historical+Trends&amp;archive=ripeatlas${year ? '&amp;year=' + Number(year) : ''}">Link to this view</a></footer></section>`
 }

@@ -25,3 +25,5 @@ Monthly run downloads and daily BOINC queue reports now cover retained runs. Nex
 Matched UTC queue comparisons and event-level source filters are live. Further work includes repeated-pair coverage over longer histories, and separating development, public registration and operations milestones when dates differ.
 
 Scientific Impact includes reviewed DOI links and a searchable DOI and PubMed index. Future work includes cross-identifier deduplication, additional publication sources and more individually reviewed findings.
+
+Leela Zero has a closed model archive. RIPE Atlas has an aggregate measurement archive separate from computational throughput. Review additional geographic coverage and gaps before comparing country trends.

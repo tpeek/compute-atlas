@@ -27,6 +27,9 @@ jobs:
               if git cat-file -e FETCH_HEAD:citations.json 2>/dev/null; then
                 git show FETCH_HEAD:citations.json > public/citations.json
               fi
+              if git cat-file -e FETCH_HEAD:probes.json 2>/dev/null; then
+                git show FETCH_HEAD:probes.json > public/probes.json
+              fi
               git show FETCH_HEAD:history.json > public/history.json
               if git cat-file -e FETCH_HEAD:archives.json 2>/dev/null; then
                 git show FETCH_HEAD:archives.json > "$RUNNER_TEMP/stored.json"
@@ -48,6 +51,8 @@ jobs:
         if: github.event_name != 'push'
       - run: python3 tools/archives.py
         if: github.event_name != 'push'
+      - run: python3 tools/probes.py
+        if: github.event_name != 'push'
       - run: python3 tools/months.py
       - run: python3 tools/queue_daily.py
       - run: python3 -m unittest discover -s tests -p 'test*.py'
@@ -57,7 +62,7 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           export GIT_INDEX_FILE="$RUNNER_TEMP/atlas.index"
-          git --work-tree="$PWD/public" add -f -- history.json archives.json citations.json months
+          git --work-tree="$PWD/public" add -f -- history.json archives.json citations.json probes.json months
           tree=$(git write-tree)
           commit=$(git commit-tree "$tree" ${BASE:+-p "$BASE"} -m "Record hourly observation")
           git push origin "$commit:refs/heads/observations"

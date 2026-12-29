@@ -253,3 +253,18 @@ test('closed Leela Zero archive keeps Go and chess records separate', async ({ p
   await page.locator('#metric').selectOption('archive')
   await expect(page.locator('#plot h2')).toHaveText('Chess network records')
 })
+test('RIPE Atlas displays country means over reported days without summing snapshots', async ({
+  page,
+}) => {
+  await page.goto('/?view=Historical+Trends&archive=ripeatlas&year=2014')
+  const table = page.getByRole('region', { name: 'Average connected probes' })
+  const june = table.locator('tbody tr').filter({ hasText: '2014-06' })
+  await expect(june.locator('td')).toHaveText(['2014-06', '78.3', '543.8', '749.1', '18'])
+  await page.locator('#year').selectOption('')
+  await expect(table.locator('tbody tr').last()).toContainText('2014')
+  await page.route('**/probes.json', (route) => route.abort())
+  await page.reload()
+  await expect(page.locator('#plot')).toContainText('Archive unavailable')
+  await page.locator('#which').selectOption('leelazero')
+  await expect(page.locator('#plot')).toContainText('Go training network uploads')
+})
