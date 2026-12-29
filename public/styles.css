@@ -616,3 +616,37 @@ input {
   color: var(--muted);
   cursor: default;
 }
+
+#power fieldset {
+  min-inline-size: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin: 18px 0;
+  padding: 0 14px;
+}
+
+#power legend {
+  font-weight: 650;
+}
+
+#power input {
+  width: 9rem;
+}
+
+#power .filters {
+  align-items: end;
+}
+
+#power button:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+
+#power output {
+  display: block;
+  border-radius: 8px;
+  padding: 14px;
+  background: var(--bg);
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}

@@ -287,3 +287,32 @@ test('Mac applications show reviewed versions and filter by runtime', async ({ p
   await page.locator('#system').selectOption('Microsoft Windows')
   await expect(page.locator('#setup')).toBeHidden()
 })
+test('electricity plan combines machines, saves on request and stays out of shared links', async ({
+  page,
+}) => {
+  await page.goto('/?view=Find+My+Project&system=apple&priority=only&setup=standard')
+  const root = page.locator('#power')
+  const first = root.getByRole('group', { name: 'Computer group 1' })
+  await first.getByLabel('Computers').fill('2')
+  await first.getByLabel('Watts').fill('20')
+  await first.getByLabel('Hours / day').fill('12')
+  await root.getByLabel('Price / kWh').fill('0.25')
+  await root.getByText('Add computer group').click()
+  await expect(root.getByText('Save plan', { exact: true })).toBeDisabled()
+  const second = root.getByRole('group', { name: 'Computer group 2' })
+  await second.getByLabel('Watts').fill('10')
+  await second.getByLabel('Hours / day').fill('24')
+  await expect(root.locator('output')).toContainText(
+    '21.60 kWh over 30 days · cost 5.40 over 30 days or 65.70',
+  )
+  await root.getByText('Save plan', { exact: true }).click()
+  await expect(page.locator('#finder-link')).not.toHaveAttribute('href', /watts|price|hours|0\.25/i)
+  await page.reload()
+  await expect(root.locator('output')).toContainText('21.60 kWh')
+  await root.getByRole('button', { name: 'Remove group 2' }).click()
+  await expect(root.locator('output')).toContainText('14.40 kWh')
+  await root.getByText('Forget saved plan').click()
+  await page.reload()
+  await expect(first.getByLabel('Watts')).toHaveValue('100')
+  await expect(page.locator('#setup')).toHaveValue('standard')
+})

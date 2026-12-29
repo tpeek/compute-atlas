@@ -474,7 +474,14 @@ function detail(p) {
 ${['leelazero', 'ripeatlas'].includes(p.id) ? sourceChart(p.id, archives[p.id], '') : networkMetrics[p.id] ? networkPanel(p) + trend(p, 30, Object.keys(measures(p))[0]) : `<section><h2>Work status · ${status(p)}</h2>${d ? `<p>${d.observed ? 'Task data ' + fmt(d.observed) + ' · ' : ''}Retrieved ${fmt(d.time)}</p>${['Tasks ready', 'In progress', 'Accounts with recent credit', 'Hosts with recent credit', 'Reported GFLOPS (estimate)', 'Work units awaiting validation', 'Work units awaiting assimilation'].map((t, i) => `<div class="row">${t}<b>${num(d[['ready', 'running', 'users', 'hosts', 'gflops', 'validation', 'assimilation'][i]])}</b></div>`).join('')}<a href="${d.url}">Server report ↗</a>` : 'No validated sample.'}${typeof latest.results[p.id] === 'string' ? '<p>Latest check unsuccessful. Service availability unknown.</p>' : ''}</section>${trend(p)}`}${feed(events.filter((e) => e[1] === p.id))}`
 }
 const directory = `<section>${filter}<div id="rows"></div></section>`
-const finder = `<section><h2>Hardware & interests</h2>${finderOptions}</section><section><h2>Electricity estimate</h2><p>Use measured additional wall power per machine. These editable inputs are examples.</p><div class="filters">${['Computers', 'Watts', 'Hours / day', 'Price / kWh'].map((v, i) => `<label>${v}<input min="0" type="number" ${i === 2 ? 'max="24"' : ''} step="any" value="${[1, 100, 8, 0.15][i]}"></label>`).join('')}</div><output></output></section>`
+const finder = `<section><h2>Hardware & interests</h2>${finderOptions}</section><section id="power"><h2>Electricity estimate</h2>
+<p>Group computers that run the same schedule. For watts, enter the extra wall power per computer while running volunteer tasks compared with its usual idle state.</p>
+<div class="machines"></div>
+<div class="filters"><button type="button" id="add-power">Add computer group</button><label>Price / kWh<input id="price" type="number" min="0" step="any"></label></div>
+<output></output>
+<p>Estimates assume a fixed price and the same schedule every day. Saving keeps these values in this browser only. Shared Finder links omit them.</p>
+<div class="filters"><button type="button" id="save-power">Save plan</button><button type="button" id="forget-power">Forget saved plan</button></div>
+<p role="status"></p></section>`
 const intro = [
   'A snapshot of volunteer computing worldwide.',
   'Browse documented projects across platforms.',
@@ -610,17 +617,13 @@ function update() {
     if (long.disabled && long.selected) $('#days').value = '90'
     $('#plot').innerHTML = trend(p, Number($('#days').value), metric.value)
   }
-  if ($('#matches')) {
-    showMatches()
-    const [n, w, h, r] = Array.from(document.querySelectorAll('input'), (el) => el.valueAsNumber)
-    const energy = (n * w * h * 30) / 1000
-    $('output').textContent =
-      n >= 1 && Number.isInteger(n) && w >= 0 && h >= 0 && h <= 24 && r >= 0
-        ? `${energy.toFixed(2)} kWh over 30 days · cost ${(energy * r).toFixed(2)} in your currency`
-        : 'Check your inputs.'
-  }
 }
-if ($('#matches')) initialFinder()
+if ($('#matches')) {
+  initialFinder()
+  showMatches()
+  const { powerPlanner } = await import('./energy.js')
+  powerPlanner($('#power'))
+}
 if ($('#processor') && Object.hasOwn(typeNames, params.get('processor')))
   $('#processor').value = params.get('processor')
 if ($('#library')) {
