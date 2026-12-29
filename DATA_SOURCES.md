@@ -75,3 +75,9 @@ Collection reuses the weekly archive requests. Missing indexes, empty responses 
 ### Completed Go training
 
 [Leela Zero’s final training server](https://zero.sjeng.org/) lists 288 numbered network uploads across 239 calendar dates. The closed snapshot counts the seed and each subsequent model once. The collector validates identifiers 0 through 287 and the date range before import. The project stopped distributed training on February 15, 2021. The first listed upload on November 10, 2017 establishes archive coverage only. The displayed dates retain source precision without assuming a time zone. This snapshot is exempt from recurring requests and freshness warnings. Leela Chess Zero has its own independent collector.
+
+### RIPE Atlas
+
+[RIPE NCC](https://stat.ripe.net/docs/data-api/api-endpoints/atlas-probe-deployment) provides country-level probe deployment histories. The [weekly download](https://distributed-computing.tylerpeek.com/probes.json) uses only the connected count from each dated aggregate. No individual probe or host details are collected. The three-country sample covers Japan, the Netherlands and the United States. These are illustrative series, with no claim of geographic representativeness. RIPE Atlas measures connectivity through distributed probes, a distinct contribution from spare CPU cycles. The [official launch](https://labs.ripe.net/author/stephen_strowes/ipv6-launchiversary-the-view-from-ripe-atlas-and-k-root/) predates the series.
+
+For each calendar month or year divide the sum of reported connected counts by the number of reported dates. Never fill gaps. The source can lag retrieval and coverage varies considerably. Reject duplicates, invalid counts, mismatched date sets or loss of previous dates and retain the last verified snapshot.
