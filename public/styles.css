@@ -569,3 +569,29 @@ input {
   left: 0;
   box-shadow: 1px 0 var(--line);
 }
+
+#library .filters {
+  align-items: end;
+}
+
+#library li {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+#library li div {
+  margin-top: 5px;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+#library a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+#library button:disabled {
+  color: var(--muted);
+  cursor: default;
+}

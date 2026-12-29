@@ -65,3 +65,9 @@ The annual register filters each launch and ending independently. A project anno
 ### Reviewed scientific results
 
 Scientific Impact highlights selected results tied to specific projects by the paper or its abstract. The publication year can differ from the observation year. DOI links identify the paper. See [the climate ensemble](https://www.nature.com/articles/nature03301), [the Arecibo pulsar](https://pubmed.ncbi.nlm.nih.gov/20705813/) and [the Folding@home simulations](https://pubmed.ncbi.nlm.nih.gov/34031561/). The project bibliographies have broader inclusion criteria.
+
+### Searchable bibliography index
+
+The [reference download](https://distributed-computing.tylerpeek.com/citations.json) lists titles and identifiers from [Folding@home](https://www.foldingathome.org/science/papers) and [Oxford](https://climateprediction.net/publications). Only recognizable PubMed and DOI references enter search. Each source retains the earliest listed year per identifier. Different identifiers can refer to the same work. The history charts count titles or citation paragraphs and include entries without identifiers. The index is a discovery aid. Only manually reviewed material enters the selected results above it.
+
+Collection reuses the weekly archive requests. Missing indexes, empty responses or losses exceeding five percent preserve prior records and surface a warning. The index does not check publisher availability or verify each attribution.
