@@ -163,8 +163,14 @@ const events = [
     'folding',
     'Simulations revealed how the SARS-CoV-2 spike opens and exposed hidden binding pockets.',
     'https://pubmed.ncbi.nlm.nih.gov/34031561/',
+    '10.1038/s41557-021-00707-0',
   ],
-  [2020, 'seti', 'Volunteer work distribution paused for analysis.', projects.at(-1).source],
+  [
+    2020,
+    'seti',
+    'Volunteer work distribution paused for analysis.',
+    projects.find((p) => p.id === 'seti').evidence.pause.url,
+  ],
   [
     2014,
     'ogr27',
@@ -175,7 +181,8 @@ const events = [
     2010,
     'einsteinhome',
     'Volunteers discovered pulsar J2007+2722 in Arecibo radio data.',
-    'https://dare.uva.nl/id/9523130b-7167-4ce5-a0ba-4dc5615eb89f',
+    'https://pubmed.ncbi.nlm.nih.gov/20705813/',
+    '10.1126/science.1195253',
   ],
   [
     2008,
@@ -183,12 +190,19 @@ const events = [
     'The exhaustive search confirmed the optimal 25-mark ruler.',
     'https://www.distributed.net/News',
   ],
+  [
+    2005,
+    'climatepredictionnet',
+    'Volunteers ran thousands of climate simulations to study how model assumptions affect the warming expected from doubling atmospheric carbon dioxide.',
+    'https://www.nature.com/articles/nature03301',
+    '10.1038/nature03301',
+  ],
 ]
 function feed(list) {
   return list
     .map(
-      ([year, id, t, u]) =>
-        `<section><h2>${year} · ${entry(projects.find((p) => p.id === id))}</h2><p>${t}</p><a href="${u}">Read source ↗</a></section>`,
+      ([year, id, t, u, doi]) =>
+        `<section><h2>${year} · ${entry(projects.find((p) => p.id === id))}</h2><p>${t}</p><a href="${u}">Read source ↗</a>${doi ? ' · <a href="https://doi.org/' + doi + '">DOI ' + doi + ' ↗</a>' : ''}</section>`,
     )
     .join('')
 }
@@ -462,7 +476,7 @@ $('main').innerHTML =
         directory,
         independent() + cards() + directory,
         `<section><h2>Compute Need Index · Unrated</h2><p>No verified current resource requests are recorded. A high rating requires sustained work, operational readiness and a documented shortage. Queue size alone cannot establish urgency or marginal benefit.</p>${table(ready, true)}</section>`,
-        feed(events.filter((e) => [2010, 2021].includes(e[0]))),
+        feed(events.filter((e) => e[4])),
         `<section><h2>Historical data</h2><p>Source archives · ${projects
           .filter((p) => archiveInfo[p.id])
           .map(archiveLink)

@@ -61,3 +61,7 @@ BOINC Central now uses the same monitored status endpoint as other BOINC project
 ### Date precision
 
 The annual register filters each launch and ending independently. A project announcement can establish a year without establishing an exact day. Fishtest and Rosetta@home retain year precision. Universe@Home uses the year of the research ending, separate from server maintenance. The register excludes distribution pauses, which remain in the primary records table. Project entries link to the source for each reviewed date.
+
+### Reviewed scientific results
+
+Scientific Impact highlights selected results tied to specific projects by the paper or its abstract. The publication year can differ from the observation year. DOI links identify the paper. See [the climate ensemble](https://www.nature.com/articles/nature03301), [the Arecibo pulsar](https://pubmed.ncbi.nlm.nih.gov/20705813/) and [the Folding@home simulations](https://pubmed.ncbi.nlm.nih.gov/34031561/). The project bibliographies have broader inclusion criteria.

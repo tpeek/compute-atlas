@@ -191,3 +191,24 @@ test('annual register filters individual events by evidence', async ({ page }) =
   await universe.click()
   await expect(page.locator('main')).toContainText('Server maintenance continued')
 })
+test('research links follow reviewed papers and the SETI pause cites Berkeley', async ({
+  page,
+}) => {
+  await page.goto('/?view=Scientific+Impact')
+  await expect(page.locator('main a[href^="https://doi.org/"]')).toHaveCount(3)
+  const climate = page.locator('section').filter({ hasText: '2005' })
+  await expect(climate.locator('a[href^="https://doi.org/"]')).toHaveAttribute(
+    'href',
+    'https://doi.org/10.1038/nature03301',
+  )
+  await page.goto('/?view=News')
+  await expect(
+    page
+      .locator('section')
+      .filter({ hasText: 'SETI@home' })
+      .getByText('Read source', { exact: false }),
+  ).toHaveAttribute(
+    'href',
+    'https://setiathome.ssl.berkeley.edu/forum_thread.php?id=85267&postid=2035182',
+  )
+})
