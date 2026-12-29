@@ -3,6 +3,7 @@ import { AxeBuilder } from '@axe-core/playwright'
 import { pages } from '../pages.js'
 for (const path of [
   ...pages,
+  '/?view=Find+My+Project&system=apple&priority=only',
   '/?view=Historical+Trends&archive=ripeatlas',
   '/?id=leelazero',
   '/?view=Scientific+Impact',
