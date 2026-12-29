@@ -7,6 +7,11 @@ from collections import Counter
 from datetime import date, datetime, timezone, timedelta
 from pathlib import Path
 
+if __package__:
+    from .references import update_index
+else:
+    from references import update_index
+
 
 def grid(body):
     text = ' '.join(re.sub('<[^>]*>', ' ', body).split())
@@ -120,7 +125,7 @@ def merge(key, previous, data, stamp):
     return {**previous,'values':dict(sorted((old|rows).items())),'retrieved':stamp,'failed':False}
 
 
-def refresh(archive, fetch, now):
+def refresh(archive, fetch, now, index=None):
     for key,(url,parse) in SOURCES.items():
         item=archive[key]
         last=datetime.fromisoformat(item.get('attempt',item['retrieved']))
@@ -128,17 +133,29 @@ def refresh(archive, fetch, now):
             continue
         item['attempt']=now.isoformat()
         try:
-            data=parse(fetch(url))
+            body=fetch(url)
+            data=parse(body)
             archive[key]=merge(key,item,data,datetime.now(timezone.utc).isoformat())
+            if index is not None and key in ANNUAL:
+                try:
+                    update_index(index,key,body,archive[key]['retrieved'])
+                except Exception as error:
+                    index[key]['failed']=True
+                    print(key, 'citation index', type(error).__name__)
             print(key,len(data),'archive rows')
         except Exception as error:
             print(key,type(error).__name__)
             item['failed']=True
+            if index is not None and key in ANNUAL:
+                index[key]['failed']=True
 
 
 if __name__=='__main__':
     from observe import fetch
     path=Path('public/archives.json')
     archive=json.loads(path.read_text())
-    refresh(archive,fetch,datetime.now(timezone.utc))
+    refs=Path('public/citations.json')
+    index=json.loads(refs.read_text())
+    refresh(archive,fetch,datetime.now(timezone.utc),index)
+    refs.write_text(json.dumps(index,separators=(',',':')))
     path.write_text(json.dumps(archive,separators=(',',':')))

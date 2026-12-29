@@ -24,6 +24,9 @@ jobs:
               if git cat-file -e FETCH_HEAD:months 2>/dev/null; then
                 git archive FETCH_HEAD months | tar -x -C public
               fi
+              if git cat-file -e FETCH_HEAD:citations.json 2>/dev/null; then
+                git show FETCH_HEAD:citations.json > public/citations.json
+              fi
               git show FETCH_HEAD:history.json > public/history.json
               if git cat-file -e FETCH_HEAD:archives.json 2>/dev/null; then
                 git show FETCH_HEAD:archives.json > "$RUNNER_TEMP/stored.json"
@@ -54,7 +57,7 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           export GIT_INDEX_FILE="$RUNNER_TEMP/atlas.index"
-          git --work-tree="$PWD/public" add -f -- history.json archives.json months
+          git --work-tree="$PWD/public" add -f -- history.json archives.json citations.json months
           tree=$(git write-tree)
           commit=$(git commit-tree "$tree" ${BASE:+-p "$BASE"} -m "Record hourly observation")
           git push origin "$commit:refs/heads/observations"

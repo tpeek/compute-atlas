@@ -476,7 +476,17 @@ $('main').innerHTML =
         directory,
         independent() + cards() + directory,
         `<section><h2>Compute Need Index · Unrated</h2><p>No verified current resource requests are recorded. A high rating requires sustained work, operational readiness and a documented shortage. Queue size alone cannot establish urgency or marginal benefit.</p>${table(ready, true)}</section>`,
-        feed(events.filter((e) => e[4])),
+        feed(events.filter((e) => e[4])) +
+          `<section id="library"><h2>Project bibliographies</h2>
+<p>Search references listed by <a href="https://www.foldingathome.org/science/papers">Folding@home</a> and <a href="https://climateprediction.net/publications">Climateprediction.net</a>. These lists include background research. A listing alone does not establish that volunteers contributed to the study.</p>
+<div class="library-controls" hidden><div class="filters">
+<label>Title or identifier<input type="search" placeholder="Search title, DOI or PMID"></label>
+<label>Bibliography<select id="library-project"><option value="">All projects</option></select></label>
+<label>Listed year<select id="library-year"><option value="">All years</option></select></label>
+</div></div>
+<p role="status">Loading references…</p><ol></ol>
+<div class="library-pages" hidden><div class="filters"><button id="library-back">Previous</button><button id="library-next">Next</button><a href="citations.json" download>Download references (JSON)</a></div></div>
+<footer></footer></section>`,
         `<section><h2>Historical data</h2><p>Source archives · ${projects
           .filter((p) => archiveInfo[p.id])
           .map(archiveLink)
@@ -588,6 +598,10 @@ function update() {
 if ($('#matches')) initialFinder()
 if ($('#processor') && Object.hasOwn(typeNames, params.get('processor')))
   $('#processor').value = params.get('processor')
+if ($('#library')) {
+  const { bibliography } = await import('./bibliography.js')
+  await bibliography($('#library'))
+}
 const dateSource = $('#date-source')
 if (dateSource)
   dateSource.onchange = () => {

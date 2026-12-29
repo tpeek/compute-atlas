@@ -195,8 +195,10 @@ test('research links follow reviewed papers and the SETI pause cites Berkeley', 
   page,
 }) => {
   await page.goto('/?view=Scientific+Impact')
-  await expect(page.locator('main a[href^="https://doi.org/"]')).toHaveCount(3)
-  const climate = page.locator('section').filter({ hasText: '2005' })
+  await expect(page.locator('main section:not(#library) a[href^="https://doi.org/"]')).toHaveCount(
+    3,
+  )
+  const climate = page.locator('section:not(#library)').filter({ hasText: '2005' })
   await expect(climate.locator('a[href^="https://doi.org/"]')).toHaveAttribute(
     'href',
     'https://doi.org/10.1038/nature03301',
@@ -210,5 +212,33 @@ test('research links follow reviewed papers and the SETI pause cites Berkeley', 
   ).toHaveAttribute(
     'href',
     'https://setiathome.ssl.berkeley.edu/forum_thread.php?id=85267&postid=2035182',
+  )
+})
+test('bibliographies support search, years, project filters and paging', async ({ page }) => {
+  await page.goto('/?view=Scientific+Impact')
+  const root = page.locator('#library')
+  const status = root.getByRole('status')
+  await expect(root.locator('li')).toHaveCount(10)
+  await root.getByRole('button', { name: 'Next' }).click()
+  await expect(status).toContainText('11–20')
+  await root.getByLabel('Bibliography').selectOption('folding')
+  await expect(status).toContainText('1–10')
+  await root.getByRole('searchbox').fill('34031561')
+  await expect(root.locator('li a')).toHaveAttribute(
+    'href',
+    'https://pubmed.ncbi.nlm.nih.gov/34031561/',
+  )
+  await root.getByLabel('Listed year').selectOption('2001')
+  await expect(status).toContainText('No matches')
+  await root.getByRole('searchbox').clear()
+  await root.getByLabel('Bibliography').selectOption('climatepredictionnet')
+  await expect(root.locator('li a').first()).toHaveAttribute('href', /^https:\/\/doi\.org\/10\./)
+})
+test('reviewed findings survive index failure', async ({ page }) => {
+  await page.route('**/citations.json', (route) => route.abort())
+  await page.goto('/?view=Scientific+Impact')
+  await expect(page.locator('#library')).toContainText('Reference index unavailable')
+  await expect(page.locator('main section:not(#library) a[href^="https://doi.org/"]')).toHaveCount(
+    3,
   )
 })

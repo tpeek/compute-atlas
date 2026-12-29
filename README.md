@@ -76,3 +76,5 @@ Run `python3 tools/archives.py` for due source updates. The observations branch 
 Run `python3 tools/months.py` after collection to rebuild the [monthly index](https://distributed-computing.tylerpeek.com/months/index.json). The observations branch retains month files across rolling log rotation. Each file contains the same run objects as history.json.
 
 Run `python3 tools/queue_daily.py` after updating months. It rebuilds daily/YYYY-MM.json from raw monthly files for the Daily queue report in Historical Trends.
+
+The existing `python3 tools/archives.py` command also maintains public/citations.json. The observations branch retains this file. The Scientific Impact view loads it separately from the reviewed results.
