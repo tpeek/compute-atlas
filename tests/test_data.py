@@ -8,7 +8,7 @@ class Data(unittest.TestCase):
         for field in ('id','name'):
             self.assertEqual(len({p[field] for p in ps}),len(ps))
         for p in ps:
-            self.assertIn(p['category'],['Astronomy & space','Mathematics','Climate','Health & medicine','Computer science','Particle physics','Biology','Multidisciplinary','Physical sciences','Earth science','Engineering','Artificial intelligence'])
+            self.assertIn(p['category'],['Astronomy & space','Mathematics','Climate','Health & medicine','Computer science','Particle physics','Biology','Multidisciplinary','Physical sciences','Earth science','Engineering','Artificial intelligence','Computer graphics'])
             self.assertTrue(p['source'].startswith('https://'))
     def test_sources(self):
         previous={}

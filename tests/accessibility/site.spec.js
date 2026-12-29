@@ -6,6 +6,7 @@ for (const path of [
   '/?view=Find+My+Project&system=apple&priority=only',
   '/?view=Historical+Trends&archive=ripeatlas',
   '/?id=leelazero',
+  '/?id=sheepit',
   '/?view=Scientific+Impact',
   '/?view=Historical+Trends&archive=gimps',
   '/?view=Historical+Trends&archive=climatepredictionnet',
