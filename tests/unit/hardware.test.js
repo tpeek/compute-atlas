@@ -31,3 +31,17 @@ test('empty and stale CPU queues stay separate from recommendations', () => {
   assert.equal(list.available.length, 0)
   assert.equal(list.waiting.length, 2)
 })
+test('Mac program filters require architecture-specific evidence and handle mixed runtimes', () => {
+  const docker = {
+    ...base,
+    applications: { builds: [{ mac: 'apple', runtime: 'Docker' }, { mac: 'intel' }] },
+  }
+  const both = {
+    ...base,
+    applications: { builds: [{ mac: 'apple', runtime: 'VirtualBox' }, { mac: 'apple' }] },
+  }
+  const rows = [base, docker, both]
+  assert.deepEqual(shortlist(rows, 'apple', '', 'only', 'reviewed').available, [docker, both])
+  assert.deepEqual(shortlist(rows, 'apple', '', 'only', 'standard').available, [both])
+  assert.deepEqual(shortlist(rows, 'Mac OS', '', 'only', 'standard').available, rows)
+})

@@ -570,6 +570,27 @@ input {
   box-shadow: 1px 0 var(--line);
 }
 
+.builds {
+  max-width: 32ch;
+  white-space: normal;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  margin-block: 6px;
+}
+
+.builds summary {
+  cursor: pointer;
+  color: var(--brand);
+}
+
+.builds ul {
+  padding-left: 18px;
+}
+
+.builds li {
+  margin-bottom: 8px;
+}
+
 #library .filters {
   align-items: end;
 }

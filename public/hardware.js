@@ -15,7 +15,12 @@ export function matchesSystem(p, system) {
   if (Object.hasOwn(macNames, system)) return p.hardware?.mac?.includes(system) === true
   return p.systems.includes(system)
 }
-export function shortlist(projects, system, interest, mode) {
+export function buildsFor(p, system, setup = 'all') {
+  return (p.applications?.builds || []).filter(
+    (b) => b.mac === system && (setup !== 'standard' || !b.runtime),
+  )
+}
+export function shortlist(projects, system, interest, mode, setup = 'all') {
   const available = [],
     waiting = [],
     alternatives = []
@@ -23,6 +28,7 @@ export function shortlist(projects, system, interest, mode) {
     if (
       ['Archived', 'Completed', 'Paused'].includes(p.state) ||
       !matchesSystem(p, system) ||
+      (Object.hasOwn(macNames, system) && setup !== 'all' && !buildsFor(p, system, setup).length) ||
       (interest && p.category !== interest)
     )
       continue

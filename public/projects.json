@@ -46,7 +46,25 @@
     "source": "https://boinc.berkeley.edu/projects.php",
     "start": 2012,
     "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
-    "hardware": { "checked": "2026-12-28", "cpu": true, "gpu": true, "mac": ["apple", "intel"] }
+    "hardware": { "checked": "2026-12-28", "cpu": true, "gpu": true, "mac": ["apple", "intel"] },
+    "applications": {
+      "reviewed": "2026-12-29",
+      "url": "https://asteroidsathome.net/boinc/apps.php",
+      "builds": [
+        {
+          "mac": "apple",
+          "name": "Period Search Application",
+          "version": "102.20",
+          "minimum": "11"
+        },
+        {
+          "mac": "intel",
+          "name": "Period Search Application",
+          "version": "102.20",
+          "minimum": "10.14"
+        }
+      ]
+    }
   },
   {
     "name": "BOINC Central",
@@ -75,6 +93,13 @@
       "gpu": false,
       "mac": ["apple", "intel"],
       "note": "The Universal Docker application requires Docker. Confirm the available application and container image support your Mac."
+    },
+    "applications": {
+      "reviewed": "2026-12-29",
+      "url": "https://boinc.berkeley.edu/central/apps.php?avid=106",
+      "builds": [
+        { "mac": "apple", "name": "Universal Docker app", "version": "125", "runtime": "Docker" }
+      ]
     }
   },
   {
@@ -119,6 +144,26 @@
       "gpu": false,
       "mac": ["apple", "intel"],
       "source": "https://denis.usj.es/denisathome/apps.php"
+    },
+    "applications": {
+      "reviewed": "2026-12-29",
+      "url": "https://denis.usj.es/denisathome/apps.php",
+      "builds": [
+        { "mac": "apple", "name": "New human ventricular cell model", "version": "0.03" },
+        { "mac": "apple", "name": "Human ventricular cell models optimization", "version": "0.02" },
+        {
+          "mac": "intel",
+          "name": "New human ventricular cell model",
+          "version": "0.03",
+          "minimum": "10.5"
+        },
+        {
+          "mac": "intel",
+          "name": "Human ventricular cell models optimization",
+          "version": "0.02",
+          "minimum": "10.5"
+        }
+      ]
     }
   },
   {
@@ -496,6 +541,19 @@
       "gpu": false,
       "mac": ["intel"],
       "note": "The listed Intel 64-bit Mac application uses VirtualBox."
+    },
+    "applications": {
+      "reviewed": "2026-12-29",
+      "url": "https://www.rnaworld.de/rnaworld/apps.php",
+      "builds": [
+        {
+          "mac": "intel",
+          "name": "cmsearch VM",
+          "version": "1.18",
+          "runtime": "VirtualBox",
+          "minimum": "10.5"
+        }
+      ]
     }
   },
   {
@@ -533,6 +591,22 @@
         "note": "The University of Washington dates the creation of Rosetta@home to 2005. It does not specify a registration date.",
         "reviewed": "2026-12-28"
       }
+    },
+    "applications": {
+      "reviewed": "2026-12-29",
+      "url": "https://boinc.bakerlab.org/rosetta/apps.php",
+      "builds": [
+        { "mac": "intel", "name": "Rosetta", "version": "4.20", "minimum": "10.11" },
+        { "mac": "intel", "name": "Rosetta Beta", "version": "6.06", "minimum": "10.11" },
+        { "mac": "intel", "name": "Rosetta Mini", "version": "3.78", "minimum": "10.11" },
+        {
+          "mac": "intel",
+          "name": "rosetta python projects",
+          "version": "1.03",
+          "runtime": "VirtualBox",
+          "minimum": "10.11"
+        }
+      ]
     }
   },
   {
