@@ -242,3 +242,14 @@ test('reviewed findings survive index failure', async ({ page }) => {
     3,
   )
 })
+test('closed Leela Zero archive keeps Go and chess records separate', async ({ page }) => {
+  await page.goto('/?id=leelazero')
+  await expect(page.locator('main')).toContainText('288 total · 239 reported dates')
+  await expect(page.locator('main')).toContainText('Final snapshot')
+  await expect(page.locator('main')).not.toContainText('No validated sample')
+  await page.goto('/?view=Historical+Trends&archive=leelazero&year=2018')
+  await expect(page.locator('#plot')).toContainText('151 total')
+  await page.locator('#which').selectOption('leelachesszero')
+  await page.locator('#metric').selectOption('archive')
+  await expect(page.locator('#plot h2')).toHaveText('Chess network records')
+})

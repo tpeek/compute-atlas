@@ -42,7 +42,11 @@ class Archives(unittest.TestCase):
         original={key:item['values'].copy() for key,item in archive.items()}
         refresh(archive,lambda _:'',datetime(2099,1,1,tzinfo=timezone.utc))
         for key,item in archive.items():
-            self.assertTrue(item['failed'])
+            if key=='leelazero':
+                self.assertTrue(item['closed'])
+                self.assertNotIn('attempt',item)
+            else:
+                self.assertTrue(item['failed'])
             self.assertEqual(item['values'],original[key])
 
     def test_seed_upgrade_and_discoveries(self):
@@ -63,3 +67,13 @@ class Archives(unittest.TestCase):
         seed={'values':{'2020':1,'2021':2}}
         with self.assertRaises(ValueError):
             merge('climatepredictionnet',seed,{'2021':5},'2026-12-28')
+
+    def test_closed_go_index_requires_complete_sequence(self):
+        from tools.archives import leela_zero
+        header='2021-02-15 Server shut down<th>Upload Date</th>'
+        row='<tr><td>{}</td><td>{} 09:04</td><td><a href="/networks/'
+        body=header+''.join(row.format(i,'2017-11-10' if i==0 else '2021-02-15') for i in range(288))
+        self.assertEqual(leela_zero(body),{'2017-11-10':1,'2021-02-15':287})
+        for corrupted in [body.replace('>1<','>0<'),body[:-12],body.replace('2021-02-15','2022-02-15')]:
+            with self.assertRaises(ValueError):
+                leela_zero(corrupted)

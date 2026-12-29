@@ -101,7 +101,21 @@ def climate(body):
     return years
 
 
+def leela_zero(body):
+    """The closed Go server lists networks 0 through 287, including its seed."""
+    if '2021-02-15 Server shut down' not in body or '<th>Upload Date</th>' not in body:
+        raise ValueError('missing final Go network index')
+    entries = re.findall(r'<tr><td>(\d+)</td><td>([^<]+)</td><td><a href="/networks/', body)
+    if sorted(int(rank) for rank, _ in entries) != list(range(288)):
+        raise ValueError('incomplete or duplicate Go network index')
+    days = [datetime.strptime(t, '%Y-%m-%d %H:%M').date().isoformat() for _, t in entries]
+    if min(days) != '2017-11-10' or max(days) != '2021-02-15':
+        raise ValueError('unexpected date range')
+    return dict(sorted(Counter(days).items()))
+
+
 SOURCES = {
+    'leelazero': ('https://zero.sjeng.org/', leela_zero),
     'climatepredictionnet': ('https://climateprediction.net/publications', climate),
     'gimps': ('https://www.mersenne.org/various/history.php', discoveries),
     'worldcommunitygrid': ('https://www.worldcommunitygrid.org/stat/viewGlobalHistory.do?numRecordsPerPage=365', grid),
@@ -127,6 +141,8 @@ def merge(key, previous, data, stamp):
 
 def refresh(archive, fetch, now, index=None):
     for key,(url,parse) in SOURCES.items():
+        if key == 'leelazero':
+            continue  # Closed server. Keep the reviewed final snapshot.
         item=archive[key]
         last=datetime.fromisoformat(item.get('attempt',item['retrieved']))
         if 'attempt' in item and now-last < timedelta(hours=168 if key in ANNUAL or key == 'gimps' else 24):

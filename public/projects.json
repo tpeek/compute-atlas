@@ -1383,5 +1383,25 @@
         "reviewed": "2026-12-28"
       }
     }
+  },
+  {
+    "id": "leelazero",
+    "name": "Leela Zero",
+    "category": "Artificial intelligence",
+    "platform": "Independent",
+    "url": "https://github.com/leela-zero/leela-zero",
+    "source": "https://zero.sjeng.org/",
+    "systems": [],
+    "state": "Completed",
+    "summary": "Train a Go engine through volunteer self-play and evaluation matches",
+    "end": 2021,
+    "evidence": {
+      "end": {
+        "date": "2021-02-15",
+        "url": "https://zero.sjeng.org/",
+        "note": "The project closed its distributed Go training server. Leela Chess Zero is a separate project.",
+        "reviewed": "2026-12-29"
+      }
+    }
   }
 ]
