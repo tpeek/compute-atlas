@@ -316,3 +316,17 @@ test('electricity plan combines machines, saves on request and stays out of shar
   await expect(first.getByLabel('Watts')).toHaveValue('100')
   await expect(page.locator('#setup')).toHaveValue('standard')
 })
+test('rendering announcements stay separate from project starts', async ({ page }) => {
+  await page.goto('/?view=Historical+Trends')
+  await page.getByText('SheepIt milestones').click()
+  const rows = page.locator('#frames tbody tr')
+  await expect(rows).toHaveCount(9)
+  await expect(rows.first()).toContainText('200,000')
+  await expect(rows.last()).toContainText('100,000,000')
+  await expect(rows.last().locator('a')).toHaveAttribute(
+    'href',
+    'https://www.sheepit-renderfarm.com/news/1561058871',
+  )
+  await page.goto('/?id=electricsheep')
+  await expect(page.locator('main')).toContainText('Founder Scott Draves')
+})

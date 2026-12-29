@@ -85,3 +85,5 @@ For each calendar month or year divide the sum of reported connected counts by t
 ### Mac application evidence
 
 The Finder records a reviewed subset of the application listings for [BOINC Central](https://boinc.berkeley.edu/central/apps.php?avid=106), [DENIS](https://denis.usj.es/denisathome/apps.php), [Asteroids](https://asteroidsathome.net/boinc/apps.php), [RNA World](https://www.rnaworld.de/rnaworld/apps.php) and [Rosetta](https://boinc.bakerlab.org/rosetta/apps.php). BOINC Central reports the internal version number 125 on its ARM record. Other versions retain the public listing format. DENIS entries cover selected non-beta applications. Intel records require explicit 64-bit evidence. The runtime filter requires a reviewed build for that architecture without a Docker or VirtualBox designation. Other applications on the same project may have additional requirements. No local installation tests were performed.
+
+Electric Sheep uses the founder’s account for its start year. SheepIt totals link individually to project announcements. These cumulative thresholds have no implied launch date, interpolation or current work estimate.

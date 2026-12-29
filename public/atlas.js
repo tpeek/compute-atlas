@@ -468,10 +468,17 @@ function showMatches() {
   $('#matches').innerHTML = content
 }
 
+function frameHistory(p) {
+  return `<section id="frames"><h2>Rendered frames</h2><p>Selected cumulative milestones from SheepIt announcements. Dates link to the original reports. Gaps between reports tell us nothing about daily output.</p>
+  <div class="scroll" tabindex="0" role="region" aria-label="Rendering history"><table><thead><tr><th scope="col">Announcement</th><th scope="col">Total frames</th></tr></thead><tbody>
+  ${p.milestones.map((m) => `<tr><th scope="row"><a href="${m.url}">${m.date} ↗</a></th><td>${m.frames.toLocaleString('en-US')}</td></tr>`).join('')}
+  </tbody></table></div></section>`
+}
+
 function detail(p) {
   let d = p.last
   return `<section><h2>${p.category} · ${p.platform}</h2><p>${p.summary}.<br>${p.sponsor || ''}</p><p>Lifecycle · ${p.state || 'Unknown'}<br>Listed support · ${p.systems.join(', ') || 'Unknown'}</p>${hardwareNote(p)}${buildDetails(p, p.applications?.builds || [], true)}${p.id === 'worldcommunitygrid' ? '<p>Campaigns include <a href="https://www.worldcommunitygrid.org/about_us/article.s?articleId=711">Help Stop TB</a> and <a href="https://worldcommunitygrid.org/research/cep2/researchers.s">Clean Energy Project 2</a>.</p>' : ''}<a href="${p.source}">Registry source ↗</a>${p.url ? ' · <a href="' + p.url + '">Project website ↗</a>' : ''}${recordDates(p)}${archiveInfo[p.id] ? '<p>Historical records · ' + archiveLink(p) + '</p>' : ''}${!p.state && p.platform === 'BOINC' ? '<p>To participate, <a href="https://boinc.berkeley.edu/download.php">install BOINC</a>, choose Add project and confirm current requirements on the project website.</p>' : ''}</section>
-${['leelazero', 'ripeatlas'].includes(p.id) ? sourceChart(p.id, archives[p.id], '') : networkMetrics[p.id] ? networkPanel(p) + trend(p, 30, Object.keys(measures(p))[0]) : `<section><h2>Work status · ${status(p)}</h2>${d ? `<p>${d.observed ? 'Task data ' + fmt(d.observed) + ' · ' : ''}Retrieved ${fmt(d.time)}</p>${['Tasks ready', 'In progress', 'Accounts with recent credit', 'Hosts with recent credit', 'Reported GFLOPS (estimate)', 'Work units awaiting validation', 'Work units awaiting assimilation'].map((t, i) => `<div class="row">${t}<b>${num(d[['ready', 'running', 'users', 'hosts', 'gflops', 'validation', 'assimilation'][i]])}</b></div>`).join('')}<a href="${d.url}">Server report ↗</a>` : 'No validated sample.'}${typeof latest.results[p.id] === 'string' ? '<p>Latest check unsuccessful. Service availability unknown.</p>' : ''}</section>${trend(p)}`}${feed(events.filter((e) => e[1] === p.id))}`
+${p.milestones ? frameHistory(p) : ['leelazero', 'ripeatlas'].includes(p.id) ? sourceChart(p.id, archives[p.id], '') : networkMetrics[p.id] ? networkPanel(p) + trend(p, 30, Object.keys(measures(p))[0]) : `<section><h2>Work status · ${status(p)}</h2>${d ? `<p>${d.observed ? 'Task data ' + fmt(d.observed) + ' · ' : ''}Retrieved ${fmt(d.time)}</p>${['Tasks ready', 'In progress', 'Accounts with recent credit', 'Hosts with recent credit', 'Reported GFLOPS (estimate)', 'Work units awaiting validation', 'Work units awaiting assimilation'].map((t, i) => `<div class="row">${t}<b>${num(d[['ready', 'running', 'users', 'hosts', 'gflops', 'validation', 'assimilation'][i]])}</b></div>`).join('')}<a href="${d.url}">Server report ↗</a>` : 'No validated sample.'}${typeof latest.results[p.id] === 'string' ? '<p>Latest check unsuccessful. Service availability unknown.</p>' : ''}</section>${trend(p)}`}${feed(events.filter((e) => e[1] === p.id))}`
 }
 const directory = `<section>${filter}<div id="rows"></div></section>`
 const finder = `<section><h2>Hardware & interests</h2>${finderOptions}</section><section id="power"><h2>Electricity estimate</h2>
@@ -519,7 +526,7 @@ $('main').innerHTML =
 <p role="status">Loading references…</p><ol></ol>
 <div class="library-pages" hidden><div class="filters"><button id="library-back">Previous</button><button id="library-next">Next</button><a href="citations.json" download>Download references (JSON)</a></div></div>
 <footer></footer></section>`,
-        `<section><h2>Historical data</h2><p>Source archives · ${projects
+        `<section><h2>Historical data</h2><p>Source archives · <a href="?id=sheepit#frames">SheepIt milestones</a> · ${projects
           .filter((p) => archiveInfo[p.id])
           .map(archiveLink)
           .join(' · ')}</p><div class="filters"><label>Project <select id="which">${projects

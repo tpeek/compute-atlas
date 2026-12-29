@@ -21,7 +21,12 @@
     "summary": "Search for pairs of amicable numbers",
     "platform": "BOINC",
     "source": "https://boinc.berkeley.edu/projects.php",
-    "hardware": { "checked": "2026-12-28", "cpu": true, "gpu": true, "mac": ["apple", "intel"] }
+    "hardware": {
+      "checked": "2026-12-28",
+      "cpu": true,
+      "gpu": true,
+      "mac": ["apple", "intel"]
+    }
   },
   {
     "name": "Asteroids@home",
@@ -46,7 +51,12 @@
     "source": "https://boinc.berkeley.edu/projects.php",
     "start": 2012,
     "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
-    "hardware": { "checked": "2026-12-28", "cpu": true, "gpu": true, "mac": ["apple", "intel"] },
+    "hardware": {
+      "checked": "2026-12-28",
+      "cpu": true,
+      "gpu": true,
+      "mac": ["apple", "intel"]
+    },
     "applications": {
       "reviewed": "2026-12-29",
       "url": "https://asteroidsathome.net/boinc/apps.php",
@@ -98,7 +108,12 @@
       "reviewed": "2026-12-29",
       "url": "https://boinc.berkeley.edu/central/apps.php?avid=106",
       "builds": [
-        { "mac": "apple", "name": "Universal Docker app", "version": "125", "runtime": "Docker" }
+        {
+          "mac": "apple",
+          "name": "Universal Docker app",
+          "version": "125",
+          "runtime": "Docker"
+        }
       ]
     }
   },
@@ -123,7 +138,12 @@
         "reviewed": "2026-12-28"
       }
     },
-    "hardware": { "checked": "2026-12-28", "cpu": true, "gpu": false, "mac": [] }
+    "hardware": {
+      "checked": "2026-12-28",
+      "cpu": true,
+      "gpu": false,
+      "mac": []
+    }
   },
   {
     "name": "DENIS@Home",
@@ -149,8 +169,16 @@
       "reviewed": "2026-12-29",
       "url": "https://denis.usj.es/denisathome/apps.php",
       "builds": [
-        { "mac": "apple", "name": "New human ventricular cell model", "version": "0.03" },
-        { "mac": "apple", "name": "Human ventricular cell models optimization", "version": "0.02" },
+        {
+          "mac": "apple",
+          "name": "New human ventricular cell model",
+          "version": "0.03"
+        },
+        {
+          "mac": "apple",
+          "name": "Human ventricular cell models optimization",
+          "version": "0.02"
+        },
         {
           "mac": "intel",
           "name": "New human ventricular cell model",
@@ -198,7 +226,12 @@
         "reviewed": "2026-12-28"
       }
     },
-    "hardware": { "checked": "2026-12-28", "cpu": true, "gpu": true, "mac": ["apple", "intel"] }
+    "hardware": {
+      "checked": "2026-12-28",
+      "cpu": true,
+      "gpu": true,
+      "mac": ["apple", "intel"]
+    }
   },
   {
     "name": "Gaia@home",
@@ -213,7 +246,12 @@
     "source": "https://boinc.berkeley.edu/projects.php",
     "start": 2019,
     "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
-    "hardware": { "checked": "2026-12-28", "cpu": true, "gpu": false, "mac": [] }
+    "hardware": {
+      "checked": "2026-12-28",
+      "cpu": true,
+      "gpu": false,
+      "mac": []
+    }
   },
   {
     "name": "Gerasim@Home",
@@ -228,7 +266,12 @@
     "source": "https://boinc.berkeley.edu/projects.php",
     "start": 2007,
     "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
-    "hardware": { "checked": "2026-12-28", "cpu": true, "gpu": false, "mac": [] }
+    "hardware": {
+      "checked": "2026-12-28",
+      "cpu": true,
+      "gpu": false,
+      "mac": []
+    }
   },
   {
     "name": "GPUGrid.net",
@@ -241,7 +284,12 @@
     "summary": "Simulate protein dynamics",
     "platform": "BOINC",
     "source": "https://boinc.berkeley.edu/projects.php",
-    "hardware": { "checked": "2026-12-28", "cpu": false, "gpu": true, "mac": [] }
+    "hardware": {
+      "checked": "2026-12-28",
+      "cpu": false,
+      "gpu": true,
+      "mac": []
+    }
   },
   {
     "name": "iThena",
@@ -254,7 +302,12 @@
     "summary": "Map changes in internet topology",
     "platform": "BOINC",
     "source": "https://boinc.berkeley.edu/projects.php",
-    "hardware": { "checked": "2026-12-28", "cpu": true, "gpu": false, "mac": [] }
+    "hardware": {
+      "checked": "2026-12-28",
+      "cpu": true,
+      "gpu": false,
+      "mac": []
+    }
   },
   {
     "name": "Kessler@home",
@@ -278,7 +331,12 @@
     "source": "https://boinc.berkeley.edu/projects.php",
     "start": 2026,
     "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
-    "hardware": { "checked": "2026-12-28", "cpu": true, "gpu": true, "mac": ["apple", "intel"] }
+    "hardware": {
+      "checked": "2026-12-28",
+      "cpu": true,
+      "gpu": true,
+      "mac": ["apple", "intel"]
+    }
   },
   {
     "name": "LHC@home",
@@ -384,7 +442,12 @@
     "summary": "Provide BOINC access to distributed.net",
     "platform": "BOINC",
     "source": "https://boinc.berkeley.edu/projects.php",
-    "hardware": { "checked": "2026-12-28", "cpu": true, "gpu": true, "mac": ["intel"] }
+    "hardware": {
+      "checked": "2026-12-28",
+      "cpu": true,
+      "gpu": true,
+      "mac": ["intel"]
+    }
   },
   {
     "name": "NFS@home",
@@ -404,7 +467,12 @@
     "summary": "Study large integer factorization",
     "platform": "BOINC",
     "source": "https://boinc.berkeley.edu/projects.php",
-    "hardware": { "checked": "2026-12-28", "cpu": true, "gpu": true, "mac": ["apple", "intel"] }
+    "hardware": {
+      "checked": "2026-12-28",
+      "cpu": true,
+      "gpu": true,
+      "mac": ["apple", "intel"]
+    }
   },
   {
     "name": "NumberFields@home",
@@ -430,7 +498,12 @@
     "source": "https://boinc.berkeley.edu/projects.php",
     "start": 2011,
     "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
-    "hardware": { "checked": "2026-12-28", "cpu": true, "gpu": true, "mac": ["apple", "intel"] }
+    "hardware": {
+      "checked": "2026-12-28",
+      "cpu": true,
+      "gpu": true,
+      "mac": ["apple", "intel"]
+    }
   },
   {
     "name": "ODLK",
@@ -445,7 +518,12 @@
     "source": "https://boinc.berkeley.edu/projects.php",
     "start": 2017,
     "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
-    "hardware": { "checked": "2026-12-28", "cpu": true, "gpu": false, "mac": [] }
+    "hardware": {
+      "checked": "2026-12-28",
+      "cpu": true,
+      "gpu": false,
+      "mac": []
+    }
   },
   {
     "name": "ODLK1",
@@ -460,7 +538,12 @@
     "source": "https://boinc.berkeley.edu/projects.php",
     "start": 2017,
     "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
-    "hardware": { "checked": "2026-12-28", "cpu": true, "gpu": false, "mac": [] }
+    "hardware": {
+      "checked": "2026-12-28",
+      "cpu": true,
+      "gpu": false,
+      "mac": []
+    }
   },
   {
     "name": "PrimeGrid",
@@ -484,7 +567,12 @@
     "source": "https://boinc.berkeley.edu/projects.php",
     "start": 2005,
     "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
-    "hardware": { "checked": "2026-12-28", "cpu": true, "gpu": true, "mac": ["apple", "intel"] },
+    "hardware": {
+      "checked": "2026-12-28",
+      "cpu": true,
+      "gpu": true,
+      "mac": ["apple", "intel"]
+    },
     "evidence": {
       "start": {
         "date": "2005-06-12",
@@ -507,7 +595,12 @@
     "source": "https://boinc.berkeley.edu/projects.php",
     "start": 2017,
     "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
-    "hardware": { "checked": "2026-12-28", "cpu": true, "gpu": false, "mac": [] }
+    "hardware": {
+      "checked": "2026-12-28",
+      "cpu": true,
+      "gpu": false,
+      "mac": []
+    }
   },
   {
     "name": "Ramanujan Machine",
@@ -520,7 +613,12 @@
     "summary": "Discover mathematical conjectures",
     "platform": "BOINC",
     "source": "https://boinc.berkeley.edu/projects.php",
-    "hardware": { "checked": "2026-12-28", "cpu": true, "gpu": false, "mac": ["apple"] }
+    "hardware": {
+      "checked": "2026-12-28",
+      "cpu": true,
+      "gpu": false,
+      "mac": ["apple"]
+    }
   },
   {
     "name": "RNA World",
@@ -596,9 +694,24 @@
       "reviewed": "2026-12-29",
       "url": "https://boinc.bakerlab.org/rosetta/apps.php",
       "builds": [
-        { "mac": "intel", "name": "Rosetta", "version": "4.20", "minimum": "10.11" },
-        { "mac": "intel", "name": "Rosetta Beta", "version": "6.06", "minimum": "10.11" },
-        { "mac": "intel", "name": "Rosetta Mini", "version": "3.78", "minimum": "10.11" },
+        {
+          "mac": "intel",
+          "name": "Rosetta",
+          "version": "4.20",
+          "minimum": "10.11"
+        },
+        {
+          "mac": "intel",
+          "name": "Rosetta Beta",
+          "version": "6.06",
+          "minimum": "10.11"
+        },
+        {
+          "mac": "intel",
+          "name": "Rosetta Mini",
+          "version": "3.78",
+          "minimum": "10.11"
+        },
         {
           "mac": "intel",
           "name": "rosetta python projects",
@@ -622,7 +735,12 @@
     "source": "https://boinc.berkeley.edu/projects.php",
     "start": 2020,
     "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
-    "hardware": { "checked": "2026-12-28", "cpu": true, "gpu": false, "mac": [] }
+    "hardware": {
+      "checked": "2026-12-28",
+      "cpu": true,
+      "gpu": false,
+      "mac": []
+    }
   },
   {
     "name": "SRBase",
@@ -646,7 +764,12 @@
     "source": "https://boinc.berkeley.edu/projects.php",
     "start": 2013,
     "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
-    "hardware": { "checked": "2026-12-28", "cpu": true, "gpu": true, "mac": ["intel"] }
+    "hardware": {
+      "checked": "2026-12-28",
+      "cpu": true,
+      "gpu": true,
+      "mac": ["intel"]
+    }
   },
   {
     "name": "World Community Grid",
@@ -698,7 +821,12 @@
     "source": "https://boinc.berkeley.edu/projects.php",
     "start": 2011,
     "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
-    "hardware": { "checked": "2026-12-28", "cpu": true, "gpu": false, "mac": [] }
+    "hardware": {
+      "checked": "2026-12-28",
+      "cpu": true,
+      "gpu": false,
+      "mac": []
+    }
   },
   {
     "name": "Yoyo@home",
@@ -718,7 +846,12 @@
     "summary": "Connect independent research applications to BOINC",
     "platform": "BOINC",
     "source": "https://boinc.berkeley.edu/projects.php",
-    "hardware": { "checked": "2026-12-28", "cpu": true, "gpu": false, "mac": ["intel"] }
+    "hardware": {
+      "checked": "2026-12-28",
+      "cpu": true,
+      "gpu": false,
+      "mac": ["intel"]
+    }
   },
   {
     "id": "folding",
@@ -1496,5 +1629,81 @@
         "reviewed": "2026-12-29"
       }
     }
+  },
+  {
+    "id": "electricsheep",
+    "name": "Electric Sheep",
+    "category": "Computer graphics",
+    "platform": "Independent",
+    "url": "https://electricsheep.org/",
+    "source": "https://electricsheep.org/",
+    "systems": [],
+    "summary": "Idle computers render abstract animations. Viewer votes influence which designs evolve into new animations",
+    "start": 1999,
+    "evidence": {
+      "start": {
+        "date": "1999",
+        "url": "https://draves.org/aoae07/draves-aoae07.pdf#page=2",
+        "note": "Founder Scott Draves dates the beginning of the project to 1999.",
+        "reviewed": "2026-12-29"
+      }
+    }
+  },
+  {
+    "id": "sheepit",
+    "name": "SheepIt",
+    "category": "Computer graphics",
+    "platform": "Independent",
+    "url": "https://www.sheepit-renderfarm.com/",
+    "source": "https://www.sheepit-renderfarm.com/",
+    "systems": [],
+    "summary": "Participants share rendering work by computing individual frames for other artists",
+    "milestones": [
+      {
+        "date": "2013-11-12",
+        "frames": 200000,
+        "url": "https://www.sheepit-renderfarm.com/news/1384214400"
+      },
+      {
+        "date": "2014-05-11",
+        "frames": 1000000,
+        "url": "https://www.sheepit-renderfarm.com/news/1399766400"
+      },
+      {
+        "date": "2016-12-12",
+        "frames": 20000000,
+        "url": "https://www.sheepit-renderfarm.com/news/1481527427"
+      },
+      {
+        "date": "2017-04-26",
+        "frames": 30000000,
+        "url": "https://www.sheepit-renderfarm.com/news/1493234649"
+      },
+      {
+        "date": "2017-08-08",
+        "frames": 40000000,
+        "url": "https://www.sheepit-renderfarm.com/news/1502207950"
+      },
+      {
+        "date": "2017-12-03",
+        "frames": 50000000,
+        "url": "https://www.sheepit-renderfarm.com/news/1512323871"
+      },
+      {
+        "date": "2018-03-29",
+        "frames": 60000000,
+        "url": "https://www.sheepit-renderfarm.com/news/1522330663"
+      },
+      {
+        "date": "2018-10-27",
+        "frames": 80000000,
+        "url": "https://www.sheepit-renderfarm.com/news/1540668941"
+      },
+      {
+        "date": "2019-06-20",
+        "frames": 100000000,
+        "url": "https://www.sheepit-renderfarm.com/news/1561058871"
+      }
+    ]
   }
 ]
