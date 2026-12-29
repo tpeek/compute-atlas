@@ -71,3 +71,7 @@ Scientific Impact highlights selected results tied to specific projects by the p
 The [reference download](https://distributed-computing.tylerpeek.com/citations.json) lists titles and identifiers from [Folding@home](https://www.foldingathome.org/science/papers) and [Oxford](https://climateprediction.net/publications). Only recognizable PubMed and DOI references enter search. Each source retains the earliest listed year per identifier. Different identifiers can refer to the same work. The history charts count titles or citation paragraphs and include entries without identifiers. The index is a discovery aid. Only manually reviewed material enters the selected results above it.
 
 Collection reuses the weekly archive requests. Missing indexes, empty responses or losses exceeding five percent preserve prior records and surface a warning. The index does not check publisher availability or verify each attribution.
+
+### Completed Go training
+
+[Leela Zero’s final training server](https://zero.sjeng.org/) lists 288 numbered network uploads across 239 calendar dates. The closed snapshot counts the seed and each subsequent model once. The collector validates identifiers 0 through 287 and the date range before import. The project stopped distributed training on February 15, 2021. The first listed upload on November 10, 2017 establishes archive coverage only. The displayed dates retain source precision without assuming a time zone. This snapshot is exempt from recurring requests and freshness warnings. Leela Chess Zero has its own independent collector.

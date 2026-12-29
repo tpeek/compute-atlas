@@ -1,5 +1,9 @@
 export const annualArchive = (id) => ['folding', 'climatepredictionnet'].includes(id)
 export const archiveInfo = {
+  leelazero: [
+    'Go training network uploads',
+    'Final Leela Zero index, including the initial network. Each numbered upload counts once on the calendar date shown by the server. The source gives no time zone. These are model records, not games.',
+  ],
   climatepredictionnet: [
     'Climate bibliography entries',
     'One entry per citation in Oxford’s annual lists, including posters and background research before the September 2003 public launch. Counts may include repeated works and do not measure volunteer activity.',
@@ -27,6 +31,7 @@ export const archiveInfo = {
 }
 const format = (n) => n.toLocaleString('en-US')
 const sourceUrls = {
+  leelazero: 'https://zero.sjeng.org/',
   climatepredictionnet: 'https://climateprediction.net/publications',
   gimps: 'https://www.mersenne.org/various/history.php',
   worldcommunitygrid:
@@ -85,5 +90,5 @@ export function sourceChart(id, record, year) {
         `<tr><td>${r.label}</td><td>${format(r.total)}</td><td><svg width="150" height="12" aria-hidden="true"><rect width="${(150 * r.total) / peak}" height="12" rx="3" fill="var(--brand)"/></svg></td>${annual ? '' : '<td>' + r.count + '</td>'}</tr>`,
     )
     .join('')}</tbody></table></div>
-<footer>${record.failed ? 'Last refresh failed. ' : stale ? 'Stale archive. ' : ''}Retrieved ${new Date(record.retrieved).toUTCString()} · <a href="?view=Historical+Trends&amp;archive=${id}${year ? '&amp;year=' + Number(year) : ''}">Link to this view</a></footer></section>`
+<footer>${record.closed ? 'Final snapshot. ' : record.failed ? 'Last refresh failed. ' : stale ? 'Stale archive. ' : ''}Retrieved ${new Date(record.retrieved).toUTCString()} · <a href="?view=Historical+Trends&amp;archive=${id}${year ? '&amp;year=' + Number(year) : ''}">Link to this view</a></footer></section>`
 }
