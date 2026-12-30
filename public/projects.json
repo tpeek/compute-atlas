@@ -115,6 +115,14 @@
           "runtime": "Docker"
         }
       ]
+    },
+    "evidence": {
+      "start": {
+        "date": "2021-11-26",
+        "url": "https://boinc.berkeley.edu/central/",
+        "note": "Berkeley published its public welcome announcement on this date.",
+        "reviewed": "2026-12-29"
+      }
     }
   },
   {
@@ -192,6 +200,14 @@
           "minimum": "10.5"
         }
       ]
+    },
+    "evidence": {
+      "start": {
+        "date": "2015-03-20",
+        "url": "https://denis.usj.es/denisathome/old_news.php",
+        "note": "The DENIS team introduced the cardiac simulation project in its opening news post.",
+        "reviewed": "2026-12-29"
+      }
     }
   },
   {
@@ -740,6 +756,14 @@
       "cpu": true,
       "gpu": false,
       "mac": []
+    },
+    "evidence": {
+      "start": {
+        "date": "2020-10-23",
+        "url": "https://www.sidock.si/sidock/papers/paper_PaCT_2021.pdf#page=5",
+        "note": "The project team dates the public announcement to October 23. Production followed in December.",
+        "reviewed": "2026-12-29"
+      }
     }
   },
   {
@@ -1318,7 +1342,21 @@
     "state": "Archived",
     "sponsor": "University of Maryland, Baltimore County",
     "start": 2020,
-    "end": 2022
+    "end": 2022,
+    "evidence": {
+      "start": {
+        "date": "2020-07",
+        "url": "https://www.mlcathome.org/analysis/mlcathome-boinc-workshop-2021-presentation.pdf#page=3",
+        "note": "The team identifies July 2020 as the start of live operations.",
+        "reviewed": "2026-12-29"
+      },
+      "end": {
+        "date": "2022-10",
+        "url": "https://mlcathome.org/",
+        "note": "The project reports completion of its initial goals and suspension of volunteer work in October 2022. The website later continued as a dataset resource.",
+        "reviewed": "2026-12-29"
+      }
+    }
   },
   {
     "id": "orbithome",
@@ -1695,6 +1733,11 @@
         "url": "https://www.sheepit-renderfarm.com/news/1522330663"
       },
       {
+        "date": "2018-07-18",
+        "frames": 70000000,
+        "url": "https://www.sheepit-renderfarm.com/news/1531903000"
+      },
+      {
         "date": "2018-10-27",
         "frames": 80000000,
         "url": "https://www.sheepit-renderfarm.com/news/1540668941"
@@ -1703,6 +1746,16 @@
         "date": "2019-06-20",
         "frames": 100000000,
         "url": "https://www.sheepit-renderfarm.com/news/1561058871"
+      },
+      {
+        "date": "2020-11-15",
+        "frames": 150000000,
+        "url": "https://www.sheepit-renderfarm.com/news/1605436605"
+      },
+      {
+        "date": "2022-01-24",
+        "frames": 200000000,
+        "url": "https://www.sheepit-renderfarm.com/news/1643030012"
       }
     ]
   }
