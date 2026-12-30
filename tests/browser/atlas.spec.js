@@ -320,13 +320,27 @@ test('rendering announcements stay separate from project starts', async ({ page 
   await page.goto('/?view=Historical+Trends')
   await page.getByText('SheepIt milestones').click()
   const rows = page.locator('#frames tbody tr')
-  await expect(rows).toHaveCount(9)
+  await expect(rows).toHaveCount(12)
   await expect(rows.first()).toContainText('200,000')
-  await expect(rows.last()).toContainText('100,000,000')
+  await expect(rows.last()).toContainText('200,000,000')
   await expect(rows.last().locator('a')).toHaveAttribute(
     'href',
-    'https://www.sheepit-renderfarm.com/news/1561058871',
+    'https://www.sheepit-renderfarm.com/news/1643030012',
   )
   await page.goto('/?id=electricsheep')
   await expect(page.locator('main')).toContainText('Founder Scott Draves')
+})
+
+test('reviewed project dates link to primary announcements', async ({ page }) => {
+  for (const [id, date] of [
+    ['boinccentral', '2021-11-26'],
+    ['denishome', '2015-03-20'],
+    ['sidockhome', '2020-10-23'],
+    ['mlchome', '2020-07'],
+  ]) {
+    await page.goto('/?id=' + id)
+    await expect(page.locator('main')).toContainText('Reported launch · ' + date)
+    await expect(page.getByText('Primary source ↗').first()).toBeVisible()
+  }
+  await expect(page.locator('main')).toContainText('Reported end · 2022-10')
 })
