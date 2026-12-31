@@ -53,3 +53,21 @@ class Data(unittest.TestCase):
                 if field != 'pause':
                     self.assertEqual(day.year,p[field])
                 self.assertTrue(event['url'].startswith('https://'))
+
+    def test_reviewed_mac_application_records(self):
+        from datetime import date
+        for p in json.loads(Path('public/projects.json').read_text()):
+            if not p.get('applications'):
+                continue
+            apps=p['applications']
+            self.assertTrue(apps['url'].startswith('https://'))
+            self.assertTrue(date.fromisoformat(apps['reviewed']))
+            self.assertTrue(apps['builds'])
+            for build in apps['builds']:
+                self.assertIn(build['mac'],p['hardware']['mac'])
+                self.assertTrue(build['name'] and build['version'])
+                if 'memoryGB' in build:
+                    self.assertIs(type(build['memoryGB']) in (int,float),True)
+                    self.assertGreater(build['memoryGB'],0)
+            if 'requirementsSource' in apps:
+                self.assertTrue(apps['requirementsSource'].startswith('https://'))

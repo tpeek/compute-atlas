@@ -4,6 +4,12 @@ import { readProfile, scoreLabel, rankByValue } from './impact.js'
 // Reviewed primary-source notices. Publication dates are retained even when
 // a project's current work has changed. A notice never establishes live need.
 export const workNotices = {
+  amicablenumbers: {
+    date: '2026-11-21',
+    kind: 'New search announced',
+    note: 'The project announced that a faster exhaustive search would begin December 1 after completing the earlier search in April. CPU tasks require 3.5 GB RAM according to the announcement.',
+    source: 'https://sech.me/boinc/Amicable/old_news.php',
+  },
   denishome: {
     date: '2026-03-19',
     kind: 'Reported pause',
