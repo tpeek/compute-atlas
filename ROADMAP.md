@@ -33,3 +33,5 @@ Reviewed Mac application evidence and local multi-computer estimates are availab
 SheepIt has daily independent dashboard observations and a rolling source archive of dated rendering time, with earlier published cumulative frame milestones. Review additional source windows and retention before estimating changes across networks.
 
 Project value preferences now include goal priorities, individually reviewed purpose statements, evidence links, and optional project-level overrides shared with the finder. Continue reviewing mission and evidence coverage, and collect documented resource needs for assessing marginal contribution.
+
+Compute Needs now compares sampled 7-, 30- and 90-day queue availability with six dated project notices. Continue reviewing explicit resource requests and evidence of their current applicability before assigning shortage ratings.

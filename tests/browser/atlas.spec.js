@@ -482,3 +482,26 @@ test('blocked browser storage leaves navigation and filters usable', async ({ pa
   await page.goto('/?view=Scientific+Impact')
   await expect(page.locator('#value')).toContainText('DENIS@Home')
 })
+
+test('compute needs displays dated evidence and sampled queue coverage without assigning urgency', async ({
+  page,
+}) => {
+  await page.goto('/?view=Compute+Needs')
+  const root = page.locator('#needs')
+  await expect(root).toContainText('Compute Need Index · Unrated')
+  await expect(root).toContainText('Current compute shortages remain unverified')
+  await expect(root.locator('#need-denishome')).toContainText('Reported pause · 2026-03-19')
+  await expect(root.locator('#need-boinccentral')).toContainText('Researcher recruitment')
+  await root.locator('#needs-period').selectOption('30')
+  await expect(root.locator('#needs-status')).toContainText('30-day rolling window')
+  await root.locator('#needs-filter').selectOption('appeals')
+  await expect(root.locator('tbody tr')).toHaveCount(1)
+  await expect(root.locator('tbody tr')).toContainText('GIMPS')
+  await page.goto('/?id=denishome')
+  await expect(page.locator('main')).toContainText('Reported pause · 2026-03-19')
+  await page.goto('/?view=Find+My+Project&system=apple&priority=only&setup=standard')
+  await expect(page.locator('#matches')).toContainText('Reported pause · 2026-03-19')
+  await page.locator('#matches').getByText('Reported pause · 2026-03-19').click()
+  await expect(page.locator('#needs-filter')).toHaveValue('notices')
+  await expect(page.locator('#need-denishome')).toContainText('Reported pause')
+})
