@@ -195,10 +195,10 @@ test('research links follow reviewed papers and the SETI pause cites Berkeley', 
   page,
 }) => {
   await page.goto('/?view=Scientific+Impact')
-  await expect(page.locator('main section:not(#library) a[href^="https://doi.org/"]')).toHaveCount(
-    3,
-  )
-  const climate = page.locator('section:not(#library)').filter({ hasText: '2005' })
+  await expect(
+    page.locator('main section:not(#library):not(#value) a[href^="https://doi.org/"]'),
+  ).toHaveCount(3)
+  const climate = page.locator('section:not(#library):not(#value)').filter({ hasText: '2005' })
   await expect(climate.locator('a[href^="https://doi.org/"]')).toHaveAttribute(
     'href',
     'https://doi.org/10.1038/nature03301',
@@ -238,9 +238,9 @@ test('reviewed findings survive index failure', async ({ page }) => {
   await page.route('**/citations.json', (route) => route.abort())
   await page.goto('/?view=Scientific+Impact')
   await expect(page.locator('#library')).toContainText('Reference index unavailable')
-  await expect(page.locator('main section:not(#library) a[href^="https://doi.org/"]')).toHaveCount(
-    3,
-  )
+  await expect(
+    page.locator('main section:not(#library):not(#value) a[href^="https://doi.org/"]'),
+  ).toHaveCount(3)
 })
 test('closed Leela Zero archive keeps Go and chess records separate', async ({ page }) => {
   await page.goto('/?id=leelazero')
@@ -356,4 +356,30 @@ test('SheepIt live snapshot and render time archive keep their units', async ({ 
   await page.goto('/?id=sheepit')
   await expect(page.locator('main')).toContainText('SheepIt · Snapshot')
   await expect(page.locator('#frames tbody tr')).toHaveCount(12)
+})
+
+test('value preferences carry across scientific impact, detail and CPU finder', async ({
+  page,
+}) => {
+  await page.goto('/?view=Scientific+Impact#value')
+  const panel = page.locator('#value')
+  await expect(panel.getByRole('row').filter({ hasText: 'DENIS@Home' })).toContainText('5 / 5')
+  await expect(panel.getByRole('row').filter({ hasText: 'GIMPS' })).toContainText('2 / 5')
+  await panel.getByLabel('Health and disease research').selectOption('3')
+  await expect(panel.getByRole('row').filter({ hasText: 'DENIS@Home' })).toContainText('3 / 5')
+  await panel.getByLabel('Personal rating for DENIS@Home').selectOption('4')
+  await page.goto('/?id=denishome')
+  await expect(page.locator('#project-value')).toContainText('4 / 5')
+  await page.locator('#project-value select').selectOption('0')
+  await page.reload()
+  await expect(page.locator('#project-value [data-score]')).toHaveText('0 / 5')
+  await page.goto('/?view=Find+My+Project&system=apple&priority=only&setup=standard')
+  const denis = page.locator('#matches tr').filter({ hasText: 'DENIS@Home' })
+  await expect(denis).toContainText('Value · 0 / 5')
+  await expect(page.locator('#rank')).toHaveValue('value')
+  await page.locator('#rank').selectOption('queue')
+  await expect(page.locator('#finder-link')).toHaveAttribute('href', /rank=queue/)
+  await page.goto('/?id=denishome')
+  await page.locator('#project-value select').selectOption('')
+  await expect(page.locator('#project-value [data-score]')).toHaveText('3 / 5')
 })
