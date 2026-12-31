@@ -1,5 +1,9 @@
 export const annualArchive = (id) => ['folding', 'climatepredictionnet'].includes(id)
 export const archiveInfo = {
+  sheepit: [
+    'Reported render time (months)',
+    'SheepIt reports accumulated rendering time for each date. The archive sums reported tenths of a render-month and excludes the retrieval date because it may be partial. Source dates have no specified time zone. Gaps are unknown.',
+  ],
   ripeatlas: [
     'Connected probes by country',
     'RIPEstat reports connected probes in three selected countries. Counts include network infrastructure and do not measure individual volunteers, CPU capacity or global coverage.',
@@ -35,6 +39,7 @@ export const archiveInfo = {
 }
 const format = (n) => n.toLocaleString('en-US')
 const sourceUrls = {
+  sheepit: 'https://api.sheepit-renderfarm.com/api/v9/stats/dashboard',
   leelazero: 'https://zero.sjeng.org/',
   climatepredictionnet: 'https://climateprediction.net/publications',
   gimps: 'https://www.mersenne.org/various/history.php',
@@ -70,6 +75,7 @@ export function sourceChart(id, record, year) {
   if (id === 'ripeatlas') return probeTable(record, year, name, note)
   const peak = Math.max(1, ...rows.map((r) => r.total))
   const sum = rows.reduce((a, r) => a + r.total, 0)
+  const totalLabel = (value) => format(id === 'sheepit' ? value / 10 : value)
   const count = rows.reduce((a, r) => a + r.count, 0)
   const annual = annualArchive(id)
   const dates = Object.keys(record.values)
@@ -86,13 +92,13 @@ export function sourceChart(id, record, year) {
     Date.now() - Date.parse(record.retrieved) > (annual || id === 'gimps' ? 8 : 2) * 86400000
 
   return `<section><div class="row"><h2>${name}</h2><a href="${sourceUrls[id]}">Primary source ↗</a></div>
-<p>${note}</p><div class="row"><b>${format(sum)} total · ${format(count)} reported ${annual ? 'years' : 'dates'}</b><a href="archives.json" download>Download JSON</a></div>
+<p>${note}</p><div class="row"><b>${totalLabel(sum)} total · ${format(count)} reported ${annual ? 'years' : 'dates'}</b><a href="archives.json" download>Download JSON</a></div>
 <p>Range · ${first} to ${last}. ${gap}Partial periods are included. Missing dates are unknown.</p>
 <div class="scroll readings" tabindex="0" role="region" aria-label="Reported totals"><table><thead><tr><th>${year ? 'Month' : 'Year'}</th><th>Total</th><th aria-label="Relative to highest total"></th>${annual ? '' : '<th>Days listed</th>'}</tr></thead><tbody>${rows
     .reverse()
     .map(
       (r) =>
-        `<tr><td>${r.label}</td><td>${format(r.total)}</td><td><svg width="150" height="12" aria-hidden="true"><rect width="${(150 * r.total) / peak}" height="12" rx="3" fill="var(--brand)"/></svg></td>${annual ? '' : '<td>' + r.count + '</td>'}</tr>`,
+        `<tr><td>${r.label}</td><td>${totalLabel(r.total)}</td><td><svg width="150" height="12" aria-hidden="true"><rect width="${(150 * r.total) / peak}" height="12" rx="3" fill="var(--brand)"/></svg></td>${annual ? '' : '<td>' + r.count + '</td>'}</tr>`,
     )
     .join('')}</tbody></table></div>
 <footer>${record.closed ? 'Final snapshot. ' : record.failed ? 'Last refresh failed. ' : stale ? 'Stale archive. ' : ''}Retrieved ${new Date(record.retrieved).toUTCString()} · <a href="?view=Historical+Trends&amp;archive=${id}${year ? '&amp;year=' + Number(year) : ''}">Link to this view</a></footer></section>`

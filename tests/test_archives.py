@@ -77,3 +77,17 @@ class Archives(unittest.TestCase):
         for corrupted in [body.replace('>1<','>0<'),body[:-12],body.replace('2021-02-15','2022-02-15')]:
             with self.assertRaises(ValueError):
                 leela_zero(corrupted)
+
+    def test_sheepit_render_months(self):
+        from tools.archives import sheepit_render_time
+        rows = [{"date":"2026-10-02","months":7.7}, {"date":"2026-10-03","months":0}]
+        body = lambda rows: json.dumps({"rendered_months_per_day":rows})
+        self.assertEqual(sheepit_render_time(body(rows)), {"2026-10-02":77,"2026-10-03":0})
+        for invalid in [rows+rows, [{"date":"2026-10-02","months":0.01}], [{"date":"2026-10-02","months":-1}]]:
+            with self.assertRaises(ValueError):
+                sheepit_render_time(body(invalid))
+        previous = {"values":{"2026-09-30":10}}
+        dates = {f"2026-10-{d:02d}":15 for d in range(1,7)}
+        result = merge("sheepit", previous, dates, "2026-10-06T05:00:00Z")
+        self.assertEqual(sum(result["values"].values()),85)
+        self.assertNotIn("2026-10-06",result["values"])

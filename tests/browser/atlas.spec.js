@@ -344,3 +344,16 @@ test('reviewed project dates link to primary announcements', async ({ page }) =>
   }
   await expect(page.locator('main')).toContainText('Reported end · 2022-10')
 })
+test('SheepIt live snapshot and render time archive keep their units', async ({ page }) => {
+  await page.goto('/?view=Live+Status')
+  await expect(page.locator('main')).toContainText('SheepIt · Snapshot')
+  await page.goto('/?view=Historical+Trends&archive=sheepit')
+  await expect(page.locator('#plot h2')).toHaveText('Reported render time (months)')
+  await expect(page.locator('#plot')).toContainText('reported dates')
+  await expect(page.locator('#metric')).toContainText('Connected render clients')
+  await page.locator('#year').selectOption('2026')
+  await expect(page.locator('#plot tbody')).toContainText('2026-10')
+  await page.goto('/?id=sheepit')
+  await expect(page.locator('main')).toContainText('SheepIt · Snapshot')
+  await expect(page.locator('#frames tbody tr')).toHaveCount(12)
+})

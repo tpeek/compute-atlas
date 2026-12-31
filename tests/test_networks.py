@@ -68,3 +68,23 @@ class Networks(unittest.TestCase):
         for s in ('',body.replace('2 Machines','10 Machines'),body.replace('MNPS','NPS')):
             with self.assertRaises(ValueError):
                 openbench(s)
+
+    def test_sheepit_dashboard(self):
+        from tools.networks import sheepit
+        body = {
+            "frames_remaining": {"value": 12},
+            "active_projects": {"value": 2},
+            "connected_clients": {"value": 10},
+            "processing_frames": {"value": 8},
+            "total_frames_rendered": 100,
+            "total_projects": 3,
+            "frames_per_hour": 2.5,
+        }
+        self.assertEqual(sheepit(json.dumps(body)), dict(
+            remainingFrames=12, activeProjects=2, clients=10, processingFrames=8,
+            totalFrames=100, totalProjects=3, framesPerHour=2.5))
+        for bad in [-1, True, "100", 1.5]:
+            with self.assertRaises(ValueError):
+                sheepit(json.dumps(dict(body, total_frames_rendered=bad)))
+        with self.assertRaises(ValueError):
+            sheepit(json.dumps(dict(body, frames_per_hour=float("inf"))))
