@@ -4,13 +4,16 @@ import json
 import re
 import unicodedata
 from collections import Counter
+from decimal import Decimal
 from datetime import date, datetime, timezone, timedelta
 from pathlib import Path
 
 if __package__:
     from .references import update_index
+    from .networks import SHEEPIT_DASHBOARD
 else:
     from references import update_index
+    from networks import SHEEPIT_DASHBOARD
 
 
 def grid(body):
@@ -114,7 +117,27 @@ def leela_zero(body):
     return dict(sorted(Counter(days).items()))
 
 
+def sheepit_render_time(body):
+    """Store exact tenths of reported render-months for each source date."""
+    data = {}
+    for row in json.loads(body, parse_float=Decimal)["rendered_months_per_day"]:
+        day = row["date"]
+        months = row["months"]
+        if (date.fromisoformat(day).isoformat() != day or day in data
+                or type(months) not in (int, Decimal)
+                or not Decimal(months).is_finite() or months < 0):
+            raise ValueError("invalid daily rendering report")
+        tenths = months * 10
+        if tenths != int(tenths):
+            raise ValueError("unexpected rendering precision")
+        data[day] = int(tenths)
+    if not data:
+        raise ValueError("missing rendering dates")
+    return data
+
+
 SOURCES = {
+    "sheepit": (SHEEPIT_DASHBOARD, sheepit_render_time),
     'leelazero': ('https://zero.sjeng.org/', leela_zero),
     'climatepredictionnet': ('https://climateprediction.net/publications', climate),
     'gimps': ('https://www.mersenne.org/various/history.php', discoveries),

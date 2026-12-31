@@ -1,5 +1,6 @@
 """Public network statistics. Each adapter preserves its source's measurement window."""
 import json
+import math
 import re
 from datetime import datetime, timezone
 
@@ -72,7 +73,30 @@ def openbench(body):
     return dict(machines=machines,threads=threads,mnps=rate)
 
 
+def sheepit(body):
+    """Read the public SheepIt dashboard, excluding undated history arrays."""
+    report = json.loads(body)
+    metrics = {
+        "remainingFrames": report["frames_remaining"]["value"],
+        "activeProjects": report["active_projects"]["value"],
+        "clients": report["connected_clients"]["value"],
+        "processingFrames": report["processing_frames"]["value"],
+        "totalFrames": report["total_frames_rendered"],
+        "totalProjects": report["total_projects"],
+    }
+    if any(type(value) is not int or value < 0 for value in metrics.values()):
+        raise ValueError("invalid dashboard counts")
+    rate = report["frames_per_hour"]
+    if type(rate) not in (int, float) or not math.isfinite(rate) or rate < 0:
+        raise ValueError("invalid rendering rate")
+    return dict(metrics, framesPerHour=rate)
+
+
+SHEEPIT_DASHBOARD = "https://api.sheepit-renderfarm.com/api/v9/stats/dashboard"
+
+
 SOURCES = {
+    "sheepit": (SHEEPIT_DASHBOARD, sheepit),
     "katago": ("https://katagotraining.org/", katago),
     "grantnet": ("https://chess.grantnet.us/index/", openbench),
     "leelachesszero": ("https://training.lczero.org/", leela),
