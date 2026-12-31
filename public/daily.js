@@ -87,7 +87,11 @@ export function comparison(root, history, projects) {
   function draw() {
     const hours = Number(select.value)
     const { start, middle, end, rows } = pairedQueues(history, hours)
-    if (!Number.isFinite(end)) return
+    if (!Number.isFinite(end)) {
+      root.querySelector('.scroll').hidden = true
+      root.querySelector('[role=status]').textContent = 'No observation history available.'
+      return
+    }
     root.querySelector('.dates').textContent =
       'UTC · ' +
       label(start) +

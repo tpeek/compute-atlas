@@ -425,3 +425,60 @@ test('value sort and threshold compose with CPU filters and handle unrated proje
   await expect(page.locator('#value-rows tr').first()).toContainText('1 / 5')
   await expect(page.locator('#value-rows')).not.toContainText('BOINC Central')
 })
+
+test('archive-only projects show source records and valid chart labels', async ({ page }) => {
+  for (const [id, title] of [
+    ['worldcommunitygrid', 'Results returned'],
+    ['climatepredictionnet', 'Climate bibliography entries'],
+  ]) {
+    await page.goto('/?id=' + id)
+    await expect(page.locator('main')).toContainText(title)
+    await expect(page.locator('main')).not.toContainText('undefined')
+    await page.goto('/?view=Historical+Trends&project=' + id)
+    await expect(page.locator('#metric')).toContainText('archive')
+    await expect(page.locator('#plot h2')).toHaveText(title)
+  }
+  await page.goto('/')
+  await expect(page.locator('svg [fill="undefined"], svg [stroke="undefined"]')).toHaveCount(0)
+})
+
+test('finder shows compatible projects even without observations', async ({ page }) => {
+  await page.route('**/recent.json', (route) => route.abort())
+  await page.goto('/?view=Find+My+Project&system=apple&priority=any')
+  await expect(page.locator('header')).toContainText('Observation data unavailable')
+  await expect(page.locator('#matches')).toContainText('Compatible projects · no confirmed work')
+  await expect(page.locator('#matches')).toContainText('DENIS@Home')
+  await expect(page.locator('#matches')).toContainText('Amicable Numbers')
+  await page.locator('#priority').selectOption('prefer')
+  await expect(page.locator('#matches')).toContainText('CPU only · no confirmed work')
+  await expect(page.locator('#matches')).toContainText(
+    'Other compatible projects · no confirmed work',
+  )
+})
+
+test('missing optional PrimeNet report does not block other historical charts', async ({
+  page,
+}) => {
+  await page.route('**/primenet.json', (route) => route.abort())
+  await page.goto('/?view=Historical+Trends&project=denishome')
+  await expect(page.locator('#plot h2')).toContainText('Tasks ready')
+  await page.locator('#which').selectOption('worldcommunitygrid')
+  await expect(page.locator('#plot h2')).toContainText('Results returned')
+})
+
+test('blocked browser storage leaves navigation and filters usable', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', {
+      get() {
+        throw new DOMException('Blocked', 'SecurityError')
+      },
+    })
+  })
+  await page.goto('/?view=Find+My+Project&system=apple&priority=only')
+  await expect(page.locator('#matches')).toContainText('DENIS@Home')
+  await page.locator('#min-value').selectOption('5')
+  await expect(page.locator('#matches')).not.toContainText('BOINC Central')
+  await page.locator('#theme').click()
+  await page.goto('/?view=Scientific+Impact')
+  await expect(page.locator('#value')).toContainText('DENIS@Home')
+})

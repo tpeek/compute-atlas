@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { series, pairedQueues } from '../../public/series.js'
+import { series, pairedQueues, freshReport } from '../../public/series.js'
 const now = Date.UTC(2026, 11, 28, 18)
 const t = (h) => new Date(now - h * 3600000).toISOString()
 const sample = (hours, ready) => ({
@@ -81,4 +81,14 @@ test('pairing weights each hour once, including explicit zeros', () => {
     2,
   )
   assert.deepEqual(rows.get('x'), { before: 20, after: 5, change: -75, count: 2 })
+})
+
+test('current queues exclude future source clocks and invalid or stale reports', () => {
+  const good = { time: t(1), observed: t(2), ready: 0, running: 20 }
+  assert.equal(freshReport(good, now), true)
+  assert.equal(freshReport({ ...good, observed: t(0.5) }, now), false)
+  assert.equal(freshReport({ ...good, time: t(-1) }, now), false)
+  assert.equal(freshReport({ ...good, observed: t(3) }, now), false)
+  assert.equal(freshReport({ ...good, ready: -1 }, now), false)
+  assert.equal(freshReport({ ...good, observed: 'invalid' }, now), false)
 })

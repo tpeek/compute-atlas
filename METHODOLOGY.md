@@ -6,7 +6,7 @@ Each history array entry holds UTC run completion and results keyed by project i
 
 Freshness uses task time when present and retrieval otherwise, with a three-hour cutoff. Empty queues cannot establish closure. The rolling log retains up to 2,160 runs. Monthly JSON files preserve older runs by UTC collection time. Replaying the same run never increases the count. A run is a collection attempt, not a distinct source update. A failed full run leaves the deployment unchanged. No raw HTML is republished.
 
-Need remains unrated until sustained demand, reliable dispatch and a dated request establish a resource gap. Assess urgency and alternatives separately. Hardware filtering intersects directory support with fresh queues. It makes no performance prediction. Monthly energy equals additional watts times devices times daily hours times 30 divided by 1000. Cost uses the entered tariff.
+Need remains unrated until sustained demand, reliable dispatch and a dated request establish a resource gap. Assess urgency and alternatives separately. Hardware filtering uses directory support and groups matches by fresh confirmed queues or unconfirmed work. Unconfirmed work includes stale, empty and unavailable queue data. Future-dated or invalid queue readings are excluded from current availability. It makes no performance prediction. Monthly energy equals additional watts times devices times daily hours times 30 divided by 1000. Cost uses the entered tariff.
 
 ## Historical comparisons
 
