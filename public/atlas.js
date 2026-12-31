@@ -6,6 +6,10 @@ import {
   readProfile,
   scoreLabel,
   rankByValue,
+  matchesValue,
+  valueFilters,
+  valueFilterOptions,
+  valueSortOptions,
   valueContent,
   detailContent,
   setupValue,
@@ -167,7 +171,7 @@ const filter = `<div class="filters"><input type="search" placeholder="Search pr
   .map(([k, t]) => '<option value="' + k + '">' + t + '</option>')
   .join(
     '',
-  )}</select><select id="state" aria-label="Work status"><option value="">All statuses</option>${opts([...new Set(projects.map(status))])}</select><select id="sort" aria-label="Sort by">${opts(['Name', 'Tasks ready', 'In progress', 'Hosts'])}</select></div>`
+  )}</select><select id="state" aria-label="Work status"><option value="">All statuses</option>${opts([...new Set(projects.map(status))])}</select><select id="min-value" aria-label="Value filter">${valueFilterOptions}</select><select id="sort" aria-label="Sort by">${opts(['Name', 'Tasks ready', 'In progress', 'Hosts'])}${valueSortOptions}</select></div>`
 const events = [
   [
     2024,
@@ -421,7 +425,7 @@ const platforms = [...new Set(projects.flatMap((p) => p.systems))]
 const finderOptions = `<div class="filters"><label>Platform<select id="system"><option value="apple">Mac · Apple silicon</option><option value="intel">Mac · Intel 64-bit</option>${opts(platforms)}</select></label>
 <label>Project preference<select id="priority"><option value="prefer">Prefer CPU-only projects</option><option value="only">CPU only · hide alternatives</option><option value="any">All compatible projects</option></select></label>
 <label id="setup-label" hidden>Mac application<select id="setup"><option value="all">All listed builds</option><option value="reviewed">Reviewed builds only</option><option value="standard">No Docker or VirtualBox listed</option></select></label>
-<label>Rank results<select id="rank"><option value="value">Project value</option><option value="queue">Work queue</option></select></label><label>Research field<select id="interest"><option value="">Any field</option>${opts(Object.keys(groups))}</select></label></div>
+<label>Rank results<select id="rank">${valueSortOptions}<option value="queue">Work queue</option></select></label><label>Value filter<select id="min-value">${valueFilterOptions}</select></label><label>Research field<select id="interest"><option value="">Any field</option>${opts(Object.keys(groups))}</select></label></div>
 <p id="explanation">CPU only means a CPU application is listed and no GPU application is listed on any platform. Project queues can include work for other devices.</p>
 <a id="finder-link">Link to these settings</a> · <a href="?view=Scientific+Impact#value">Set project value priorities</a><div id="matches"></div>`
 function initialFinder() {
@@ -440,11 +444,13 @@ function initialFinder() {
   if (Object.hasOwn(groups, get('interest'))) interest.value = get('interest')
   const setup = $('#setup')
   const rank = $('#rank')
-  if (get('rank') === 'queue') rank.value = 'queue'
+  const minValue = $('#min-value')
+  if (['value', 'value-asc', 'queue'].includes(get('rank'))) rank.value = get('rank')
+  if (valueFilters.includes(get('min-value'))) minValue.value = get('min-value')
   if (['reviewed', 'standard'].includes(get('setup'))) setup.value = get('setup')
-  for (const control of [system, priority, interest, setup, rank])
+  for (const control of [system, priority, interest, setup, rank, minValue])
     control.addEventListener('change', () => {
-      for (const el of [system, priority, interest, setup, rank])
+      for (const el of [system, priority, interest, setup, rank, minValue])
         localStorage.setItem('atlas.' + el.id, el.value)
       showMatches()
       history.replaceState(null, '', $('#finder-link').href)
@@ -462,7 +468,9 @@ function showMatches() {
   const priority = gpu ? 'any' : control.value
   const rank = $('#rank').value
   const profile = readProfile()
+  const minValue = $('#min-value').value
   const settings = new URLSearchParams({ view: pages[8], system, priority, interest, setup, rank })
+  settings.set('min-value', minValue)
   $('#finder-link').href = '?' + settings
   $('#explanation').textContent = gpu
     ? 'Choose an operating system to prioritize CPU-only projects. GPU support varies by platform.'
@@ -470,12 +478,13 @@ function showMatches() {
   if (mac)
     $('#explanation').textContent +=
       ' Expand a reviewed build for its source and requirements. Runtime filters use only reviewed applications. Listed versions do not guarantee current work or compatibility with your macOS release.'
-  const groups = shortlist(projects, system, interest, priority, setup)
+  const eligible = projects.filter((p) => matchesValue(p, profile, minValue))
+  const groups = shortlist(eligible, system, interest, priority, setup)
   function block(title, rows, empty) {
-    return `<h3>${title} · ${rows.length}</h3>${rows.length ? table(rank === 'value' ? rankByValue(rows, profile) : rows, true, system, setup, profile) : '<p>' + empty + '</p>'}`
+    return `<h3>${title} · ${rows.length}</h3>${rows.length ? table(rank === 'queue' ? rows : rankByValue(rows, profile, rank === 'value-asc'), true, system, setup, profile) : '<p>' + empty + '</p>'}`
   }
   $('#explanation').textContent +=
-    ' Project value ranks within each hardware and work group using your local priorities.'
+    ' Value filters and sorting use your local priorities within each hardware and work group.'
   const specific = priority !== 'any'
   let content = block(
     specific ? 'CPU only · work reported' : 'Work reported',
@@ -489,6 +498,8 @@ function showMatches() {
       '<p>BOINC Central’s Universal Docker app requires Docker. Check image compatibility before joining.</p>'
   if (groups.waiting.length) content += block('CPU only · no confirmed work', groups.waiting)
   if (groups.alternatives.length) content += block('Other projects with work', groups.alternatives)
+  if (minValue && !groups.available.length && !groups.waiting.length && !groups.alternatives.length)
+    content += '<p>No eligible projects meet the selected value filter.</p>'
   $('#matches').innerHTML = content
 }
 
@@ -596,6 +607,7 @@ $('main').innerHTML =
       ][page])
 function update() {
   if ($('#rows')) {
+    const profile = readProfile()
     const list = projects.filter(
       (p) =>
         (page !== 2 || p.monitor) &&
@@ -604,18 +616,20 @@ function update() {
         (!$('#processor').value || processor(p) === $('#processor').value) &&
         (!$('#field').value || p.category === $('#field').value) &&
         (!$('#state').value || status(p) === $('#state').value) &&
+        matchesValue(p, profile, $('#min-value').value) &&
         [p.name, p.summary, p.platform, p.sponsor]
           .join(' ')
           .toLowerCase()
           .includes($('input').value.toLowerCase()),
     )
-    const k = ['', 'ready', 'running', 'hosts'][$('#sort').selectedIndex]
-    $('#rows').innerHTML = table(
-      list.sort((a, b) =>
-        k ? (b.data?.[k] ?? -1) - (a.data?.[k] ?? -1) : a.name.localeCompare(b.name),
-      ),
-      true,
-    )
+    const sort = $('#sort').value
+    const k = { 'Tasks ready': 'ready', 'In progress': 'running', Hosts: 'hosts' }[sort]
+    const ordered = ['value', 'value-asc'].includes(sort)
+      ? rankByValue(list, profile, sort === 'value-asc')
+      : list.sort((a, b) =>
+          k ? (b.data?.[k] ?? -1) - (a.data?.[k] ?? -1) : a.name.localeCompare(b.name),
+        )
+    $('#rows').innerHTML = table(ordered, true, '', 'all', profile)
   }
   if ($('#plot')) {
     const p = projects.find((p) => p.id === $('#which').value)
@@ -657,6 +671,10 @@ if ($('#matches')) {
   const { powerPlanner } = await import('./energy.js')
   powerPlanner($('#power'))
 }
+if ($('#rows') && valueFilters.includes(params.get('min-value')))
+  $('#min-value').value = params.get('min-value')
+if ($('#rows') && ['value', 'value-asc'].includes(params.get('sort')))
+  $('#sort').value = params.get('sort')
 if ($('#processor') && Object.hasOwn(typeNames, params.get('processor')))
   $('#processor').value = params.get('processor')
 if ($('#value')) setupValue($('#value'), projects, events)
