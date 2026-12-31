@@ -122,8 +122,33 @@ export function score(project, profile) {
   const goal = assessment(project).goal
   return goal ? profile.priorities[goal] : null
 }
-export function rankByValue(projects, profile) {
-  return [...projects].sort((a, b) => (score(b, profile) ?? -1) - (score(a, profile) ?? -1))
+export function rankByValue(projects, profile, ascending = false) {
+  return [...projects].sort((a, b) => {
+    const left = score(a, profile)
+    const right = score(b, profile)
+    if (left === null) return right === null ? 0 : 1
+    if (right === null) return -1
+    return ascending ? left - right : right - left
+  })
+}
+
+export const valueFilters = ['', '5', '4', '3', '2', '1', '0', 'unrated']
+export const valueFilterOptions = [
+  '<option value="">All values</option>',
+  ...[5, 4, 3, 2, 1, 0].map(
+    (n) =>
+      '<option value="' + n + '">' + (n === 5 ? '5 / 5 only' : n + ' / 5 or higher') + '</option>',
+  ),
+  '<option value="unrated">Unrated only</option>',
+].join('')
+export const valueSortOptions =
+  '<option value="value">Value: highest first</option><option value="value-asc">Value: lowest first</option>'
+
+export function matchesValue(project, profile, filter) {
+  if (!filter || !valueFilters.includes(filter)) return true
+  const value = score(project, profile)
+  if (filter === 'unrated') return value === null
+  return value !== null && value >= Number(filter)
 }
 export function scoreLabel(project, profile) {
   const value = score(project, profile)
@@ -160,13 +185,15 @@ export function detailContent(project, profile, findings) {
   return `<section id="project-value"><h2>Project value</h2><p><b data-score>${scoreLabel(project, profile)}</b> · <span data-rating-note>${ratingNote(project, profile)}</span></p><p>${a.goal ? goals[a.goal].name : 'Mixed or unspecified goals'} · ${a.reviewed ? 'Reviewed project purpose' : 'Directory-based estimate'}</p><p>${a.note.replace(/\.$/, '')}. <a href="${a.source}">Purpose source ↗</a></p><p>Evidence · ${evidenceLink(project, findings)}</p><label>Your rating ${ratingSelect(project, profile)}</label><p role="status">Your preferences stay in this browser.</p><a href="?view=Scientific+Impact#value">Change goal priorities</a></section>`
 }
 export function valueContent() {
-  return `<section id="value"><div class="row"><h2>Project value</h2><a href="#findings">Research findings ↓</a></div><p>Set each goal from 0 (lowest priority) to 5 (highest), or rate individual projects. These preferences guide the finder. Evidence links document selected outcomes and methods. Ratings do not estimate the likelihood of success or benefit per hour of computing.</p><div class="filters" id="goal-priorities"></div><button id="reset-priorities" type="button">Reset goal priorities</button><p role="status" id="value-status">Preferences stay in this browser.</p><div class="filters"><label>Search projects<input id="value-search" type="search" placeholder="Project or goal"></label><label>Lifecycle<select id="value-lifecycle"><option value="current">Current or unknown</option><option value="all">All projects</option></select></label></div><p id="value-count" role="status"></p><div class="scroll" tabindex="0" role="region" aria-label="Project value ratings"><table><thead><tr><th scope="col">Project &amp; goal</th><th scope="col">Your value</th><th scope="col">Personal rating</th><th scope="col">Evidence</th></tr></thead><tbody id="value-rows"></tbody></table></div></section>`
+  return `<section id="value"><div class="row"><h2>Project value</h2><a href="#findings">Research findings ↓</a></div><p>Set each goal from 0 (lowest priority) to 5 (highest), or rate individual projects. These preferences guide the finder. Evidence links document selected outcomes and methods. Ratings do not estimate the likelihood of success or benefit per hour of computing.</p><div class="filters" id="goal-priorities"></div><button id="reset-priorities" type="button">Reset goal priorities</button><p role="status" id="value-status">Preferences stay in this browser.</p><div class="filters"><label>Search projects<input id="value-search" type="search" placeholder="Project or goal"></label><label>Value filter<select id="value-filter">${valueFilterOptions}</select></label><label>Sort by<select id="value-sort">${valueSortOptions}<option value="name">Name</option></select></label><label>Lifecycle<select id="value-lifecycle"><option value="current">Current or unknown</option><option value="all">All projects</option></select></label></div><p id="value-count" role="status"></p><div class="scroll" tabindex="0" role="region" aria-label="Project value ratings"><table><thead><tr><th scope="col">Project &amp; goal</th><th scope="col">Your value</th><th scope="col">Personal rating</th><th scope="col">Evidence</th></tr></thead><tbody id="value-rows"></tbody></table></div></section>`
 }
 export function setupValue(root, projects, findings) {
   const profile = readProfile()
   const controls = root.querySelector('#goal-priorities')
   const search = root.querySelector('#value-search')
   const lifecycle = root.querySelector('#value-lifecycle')
+  const filter = root.querySelector('#value-filter')
+  const sort = root.querySelector('#value-sort')
   const rows = root.querySelector('#value-rows')
   const status = root.querySelector('#value-status')
   function drawPriorities() {
@@ -179,14 +206,19 @@ export function setupValue(root, projects, findings) {
   }
   function drawRows() {
     const term = search.value.trim().toLowerCase()
-    const visible = rankByValue(projects, profile).filter((p) => {
+    const visible = projects.filter((p) => {
       const a = assessment(p)
       return (
         (lifecycle.value === 'all' || !['Archived', 'Completed', 'Paused'].includes(p.state)) &&
+        matchesValue(p, profile, filter.value) &&
         [p.name, goals[a.goal]?.name, p.category].join(' ').toLowerCase().includes(term)
       )
     })
-    rows.innerHTML = visible
+    const ordered =
+      sort.value === 'name'
+        ? visible.sort((a, b) => a.name.localeCompare(b.name))
+        : rankByValue(visible, profile, sort.value === 'value-asc')
+    rows.innerHTML = ordered
       .map((p) => {
         const a = assessment(p)
         return `<tr><th scope="row"><a href="?id=${p.id}">${p.name}</a><div>${a.goal ? goals[a.goal].name : 'Mixed or unspecified goals'}</div><small>${a.reviewed ? 'Reviewed purpose' : 'Directory-based estimate'} · <a href="${a.source}">Source ↗</a></small></th><td><b>${scoreLabel(p, profile)}</b><div>${ratingNote(p, profile)}</div></td><td>${ratingSelect(p, profile)}</td><td>${evidenceLink(p, findings)}</td></tr>`
@@ -207,8 +239,11 @@ export function setupValue(root, projects, findings) {
       else profile.ratings[rating] = Number(event.target.value)
     }
     if (goal || rating) persist()
-    if (goal || rating || event.target === lifecycle) drawRows()
-    if (rating) rows.querySelector('[data-rating="' + rating + '"]')?.focus()
+    if (goal || rating || [lifecycle, filter, sort].includes(event.target)) drawRows()
+    if (rating) {
+      const select = rows.querySelector('[data-rating="' + rating + '"]')
+      ;(select || filter).focus()
+    }
   })
   search.addEventListener('input', drawRows)
   root.querySelector('#reset-priorities').onclick = () => {
