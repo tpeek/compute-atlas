@@ -23,7 +23,8 @@ export function buildsFor(p, system, setup = 'all') {
 export function shortlist(projects, system, interest, mode, setup = 'all') {
   const available = [],
     waiting = [],
-    alternatives = []
+    alternatives = [],
+    otherWaiting = []
   for (const p of projects) {
     if (
       ['Archived', 'Completed', 'Paused'].includes(p.state) ||
@@ -35,12 +36,18 @@ export function shortlist(projects, system, interest, mode, setup = 'all') {
     const cpu = processor(p) === 'cpu'
     if (mode === 'only' && !cpu) continue
     if (!p.data?.ready) {
-      if (cpu && mode !== 'any') waiting.push(p)
+      if (mode === 'prefer' && !cpu) otherWaiting.push(p)
+      else waiting.push(p)
       continue
     }
     if (mode === 'prefer' && !cpu) alternatives.push(p)
     else available.push(p)
   }
   const sort = (a, b) => b.data.ready - a.data.ready
-  return { available: available.sort(sort), waiting, alternatives: alternatives.sort(sort) }
+  return {
+    available: available.sort(sort),
+    waiting,
+    alternatives: alternatives.sort(sort),
+    otherWaiting,
+  }
 }

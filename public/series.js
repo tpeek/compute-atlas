@@ -1,3 +1,18 @@
+// A report is current only when its source and retrieval timestamps agree.
+export function freshReport(report, now = Date.now()) {
+  if (
+    !report ||
+    !Number.isSafeInteger(report.ready) ||
+    report.ready < 0 ||
+    !Number.isSafeInteger(report.running) ||
+    report.running < 0
+  )
+    return false
+  const retrieved = Date.parse(report.time)
+  const observed = Date.parse(report.observed || report.time)
+  return observed <= retrieved && retrieved <= now && now - observed < 3 * 3600000
+}
+
 export function series(history, id, key, network, days, now = Date.now()) {
   const cutoff = now - days * 86400000
   const unique = new Map()

@@ -45,3 +45,13 @@ test('Mac program filters require architecture-specific evidence and handle mixe
   assert.deepEqual(shortlist(rows, 'apple', '', 'only', 'standard').available, [both])
   assert.deepEqual(shortlist(rows, 'Mac OS', '', 'only', 'standard').available, rows)
 })
+
+test('compatible projects remain discoverable when there is no confirmed queue', () => {
+  const cpu = { ...base, data: null }
+  const other = { ...mixed, data: null }
+  const rows = [cpu, other, { ...mixed, state: 'Archived' }]
+  assert.deepEqual(shortlist(rows, 'apple', '', 'any').waiting, [cpu, other])
+  assert.deepEqual(shortlist(rows, 'apple', '', 'prefer').waiting, [cpu])
+  assert.deepEqual(shortlist(rows, 'apple', '', 'prefer').otherWaiting, [other])
+  assert.deepEqual(shortlist(rows, 'apple', '', 'only').otherWaiting, [])
+})
