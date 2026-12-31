@@ -529,6 +529,30 @@ input {
   max-height: 280px;
 }
 
+#value th[scope='row'] {
+  text-align: left;
+  white-space: normal;
+  min-width: 12rem;
+  font-weight: 400;
+}
+
+#value .scroll {
+  max-height: 35rem;
+  overflow: auto;
+}
+
+#value td {
+  white-space: normal;
+  text-align: left;
+}
+
+#value thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  text-align: left;
+}
+
 #plot + section td {
   white-space: normal;
   min-width: 6rem;
@@ -540,6 +564,15 @@ input {
 
 .filters label select {
   display: block;
+}
+
+#goal-priorities select {
+  min-width: 5rem;
+}
+
+#project-value select,
+#value td select {
+  max-width: 100%;
 }
 
 .hardware {

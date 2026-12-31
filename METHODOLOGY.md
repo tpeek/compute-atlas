@@ -31,3 +31,9 @@ The two adjacent windows end at the UTC hour boundary at or before the last roll
 ### Multi-computer electricity estimate
 
 For each group, multiply the number of computers by the additional watts per machine and the hours per day. Divide the sum by 1,000 to obtain daily kWh. Apply the shared flat rate to unrounded consumption for 30 and 365 days. This measures the estimated incremental cost of the workload. Cooling, tariffs that vary by hour and hardware wear are excluded. Numbers are examples until edited. Saving is optional and limited to the current browser. Forgetting a plan removes the saved copy and keeps the current inputs editable.
+
+## Project value
+
+The project-value rating represents a volunteer's subjective priority for a project's intended benefit, on a 0–5 scale. Initial preferences favor health (5), biomedical foundations and environment, safety and engineering (4), public tools (3), fundamental discovery (2), and creative work and games (1). Reviewed project purpose takes precedence over the directory's general category. Some directory descriptions indicate a more specific goal. Unspecified or mixed goals have no inherited rating. A personal project rating overrides its goal priority, including zero. Goal priorities and individual preferences are stored only in the browser. The finder uses ratings to order each already eligible hardware and work group. Existing queue and compatibility criteria still apply.
+
+A source link identifies the project's purpose or directory record. Evidence links identify selected documented research findings, methods or project milestones. The evidence register is partial. No rating is a quantitative estimate of lives saved, research quality, chance of success, additional compute needed, or benefit per watt. Publication counts and work queues do not determine ratings.
