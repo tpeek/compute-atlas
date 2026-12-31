@@ -8,6 +8,7 @@ for (const path of [
   '/?id=leelazero',
   '/?id=sheepit',
   '/?view=Scientific+Impact',
+  '/?view=Compute+Needs',
   '/?view=Historical+Trends&archive=gimps',
   '/?view=Historical+Trends&archive=climatepredictionnet',
 ]) {

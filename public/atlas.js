@@ -2,6 +2,7 @@ import { dailyReport, comparison } from './daily.js'
 import { buildsFor, processor, typeNames, macNames, shortlist } from './hardware.js'
 import { annualArchive, archiveInfo, buckets, sourceChart } from './archive.js'
 import { series, freshReport } from './series.js'
+import { noticeLine, needsContent, setupNeeds } from './needs.js'
 import {
   readProfile,
   scoreLabel,
@@ -16,7 +17,7 @@ import {
   setupDetail,
 } from './impact.js'
 const query = new URLSearchParams(location.search)
-const full = query.get('view') === 'Historical Trends' || query.has('id')
+const full = ['Historical Trends', 'Compute Needs'].includes(query.get('view')) || query.has('id')
 async function loadJSON(name) {
   const response = await fetch(name + '.json')
   if (!response.ok) throw new Error('Unable to load ' + name)
@@ -183,7 +184,7 @@ function buildDetails(p, builds, showMac = false) {
   return `<details class="builds"><summary>${label}</summary><ul>${builds.map((b) => `<li>${showMac ? macNames[b.mac] + ' · ' : ''}${b.name} · ${b.version}${b.minimum ? ' · macOS ' + b.minimum + '+' : ''} · ${b.runtime || 'No Docker or VirtualBox listed'}</li>`).join('')}</ul><a href="${p.applications.url}">Application source ↗</a> · Checked ${p.applications.reviewed}</details>`
 }
 function table(list, hardware = false, system = '', setup = 'all', valueProfile = null) {
-  return `<div class="scroll" tabindex="0" role="region" aria-label="Project activity"><table><thead><tr>${['Project', 'Research field', 'Work / status', 'Tasks ready', 'In progress', 'Hosts¹'].map((t) => '<th>' + t + '</th>').join('')}</tr></thead><tbody>${list.map((p) => `<tr><td>${entry(p)}${Object.hasOwn(macNames, system) ? buildDetails(p, buildsFor(p, system, setup)) : ''}${hardware ? '<div class="hardware">' + typeNames[processor(p)] + '</div>' : ''}${valueProfile ? '<div>Value · ' + scoreLabel(p, valueProfile) + '</div>' : ''}</td><td>${dot(colors[categories.findIndex(([c]) => c === p.category) % colors.length])} ${p.category}</td><td><span class="pill ${p.data?.ready ? 'yes' : ''}">● ${status(p)}</span></td><td>${num(p.data?.ready)}</td><td>${num(p.data?.running)}</td><td>${num(p.data?.hosts)}</td></tr>`).join('')}</tbody></table></div><footer>¹ Computers with recent credit. A dash indicates unavailable data. ${list.length} projects shown.</footer>`
+  return `<div class="scroll" tabindex="0" role="region" aria-label="Project activity"><table><thead><tr>${['Project', 'Research field', 'Work / status', 'Tasks ready', 'In progress', 'Hosts¹'].map((t) => '<th>' + t + '</th>').join('')}</tr></thead><tbody>${list.map((p) => `<tr><td>${entry(p)}${Object.hasOwn(macNames, system) ? buildDetails(p, buildsFor(p, system, setup)) : ''}${hardware ? '<div class="hardware">' + typeNames[processor(p)] + '</div>' : ''}${valueProfile ? '<div>Value · ' + scoreLabel(p, valueProfile) + '</div>' + noticeLine(p) : ''}</td><td>${dot(colors[categories.findIndex(([c]) => c === p.category) % colors.length])} ${p.category}</td><td><span class="pill ${p.data?.ready ? 'yes' : ''}">● ${status(p)}</span></td><td>${num(p.data?.ready)}</td><td>${num(p.data?.running)}</td><td>${num(p.data?.hosts)}</td></tr>`).join('')}</tbody></table></div><footer>¹ Computers with recent credit. A dash indicates unavailable data. ${list.length} projects shown.</footer>`
 }
 const opts = (a) => a.map((v) => `<option>${v}</option>`).join('')
 const filter = `<div class="filters"><input type="search" placeholder="Search projects" aria-label="Search projects"><select id="platform" aria-label="Computing platform"><option value="">All platforms</option>${opts([...new Set(projects.map((p) => p.platform))])}</select><select id="field" aria-label="Research field"><option value="">All fields</option>${opts(categories.map(([c]) => c))}</select><select id="processor" aria-label="Processor support"><option value="">All processors</option>${Object.entries(
@@ -550,7 +551,7 @@ function frameHistory(p) {
 function detail(p) {
   let d = p.last
   return `<section><h2>${p.category} · ${p.platform}</h2><p>${p.summary}.<br>${p.sponsor || ''}</p><p>Lifecycle · ${p.state || 'Unknown'}<br>Listed support · ${p.systems.join(', ') || 'Unknown'}</p>${hardwareNote(p)}${buildDetails(p, p.applications?.builds || [], true)}${p.id === 'worldcommunitygrid' ? '<p>Campaigns include <a href="https://www.worldcommunitygrid.org/about_us/article.s?articleId=711">Help Stop TB</a> and <a href="https://worldcommunitygrid.org/research/cep2/researchers.s">Clean Energy Project 2</a>.</p>' : ''}<a href="${p.source}">Registry source ↗</a>${p.url ? ' · <a href="' + p.url + '">Project website ↗</a>' : ''}${recordDates(p)}${archiveInfo[p.id] ? '<p>Historical records · ' + archiveLink(p) + '</p>' : ''}${!p.state && p.platform === 'BOINC' ? '<p>To participate, <a href="https://boinc.berkeley.edu/download.php">install BOINC</a>, choose Add project and confirm current requirements on the project website.</p>' : ''}</section>
-${detailContent(p, readProfile(), events)}${p.milestones ? networkPanel(p) + trend(p, 30, 'clients') + sourceChart(p.id, archives[p.id], '') + frameHistory(p) : archiveInfo[p.id] && !p.monitor && !networkMetrics[p.id] ? sourceChart(p.id, archives[p.id], '') : networkMetrics[p.id] ? networkPanel(p) + trend(p, 30, Object.keys(measures(p))[0]) : p.monitor ? `<section><h2>Work status · ${status(p)}</h2>${d ? `<p>${d.observed ? 'Task data ' + fmt(d.observed) + ' · ' : ''}Retrieved ${fmt(d.time)}</p>${['Tasks ready', 'In progress', 'Accounts with recent credit', 'Hosts with recent credit', 'Reported GFLOPS (estimate)', 'Work units awaiting validation', 'Work units awaiting assimilation'].map((t, i) => `<div class="row">${t}<b>${num(d[['ready', 'running', 'users', 'hosts', 'gflops', 'validation', 'assimilation'][i]])}</b></div>`).join('')}<a href="${d.url}">Server report ↗</a>` : 'No validated sample.'}${typeof latest?.results?.[p.id] === 'string' ? '<p>Latest check unsuccessful. Service availability unknown.</p>' : ''}</section>${trend(p)}` : '<section><h2>Observations</h2><p>Automated work telemetry is not available for this project.</p></section>'}${feed(events.filter((e) => e[1] === p.id))}`
+${detailContent(p, readProfile(), events)}${noticeLine(p, true)}${p.milestones ? networkPanel(p) + trend(p, 30, 'clients') + sourceChart(p.id, archives[p.id], '') + frameHistory(p) : archiveInfo[p.id] && !p.monitor && !networkMetrics[p.id] ? sourceChart(p.id, archives[p.id], '') : networkMetrics[p.id] ? networkPanel(p) + trend(p, 30, Object.keys(measures(p))[0]) : p.monitor ? `<section><h2>Work status · ${status(p)}</h2>${d ? `<p>${d.observed ? 'Task data ' + fmt(d.observed) + ' · ' : ''}Retrieved ${fmt(d.time)}</p>${['Tasks ready', 'In progress', 'Accounts with recent credit', 'Hosts with recent credit', 'Reported GFLOPS (estimate)', 'Work units awaiting validation', 'Work units awaiting assimilation'].map((t, i) => `<div class="row">${t}<b>${num(d[['ready', 'running', 'users', 'hosts', 'gflops', 'validation', 'assimilation'][i]])}</b></div>`).join('')}<a href="${d.url}">Server report ↗</a>` : 'No validated sample.'}${typeof latest?.results?.[p.id] === 'string' ? '<p>Latest check unsuccessful. Service availability unknown.</p>' : ''}</section>${trend(p)}` : '<section><h2>Observations</h2><p>Automated work telemetry is not available for this project.</p></section>'}${feed(events.filter((e) => e[1] === p.id))}`
 }
 const directory = `<section>${filter}<div id="rows"></div></section>`
 const finder = `<section><h2>Hardware & interests</h2>${finderOptions}</section><section id="power"><h2>Electricity estimate</h2>
@@ -586,7 +587,7 @@ $('main').innerHTML =
           `<section class="panel"><div class="row"><h2>Project activity</h2>${link(1, 'All projects →')}</div>${table([...observed].sort((a, b) => b.data.running - a.data.running).slice(0, 6))}</section>`,
         directory,
         independent() + cards() + directory,
-        `<section><h2>Compute Need Index · Unrated</h2><p>No verified current resource requests are recorded. A high rating requires sustained work, operational readiness and a documented shortage. Queue size alone cannot establish urgency or marginal benefit.</p>${table(ready, true)}</section>`,
+        needsContent(),
         valueContent() +
           '<h2 id="findings">Selected research findings</h2>' +
           feed(events.filter((e) => e[4])) +
@@ -714,6 +715,7 @@ if ($('#rows') && ['value', 'value-asc'].includes(params.get('sort')))
   $('#sort').value = params.get('sort')
 if ($('#processor') && Object.hasOwn(typeNames, params.get('processor')))
   $('#processor').value = params.get('processor')
+if ($('#needs')) setupNeeds($('#needs'), projects, historyLog, params)
 if ($('#value')) setupValue($('#value'), projects, events)
 if ($('#project-value')) setupDetail($('#project-value'), project)
 if ($('#library')) {

@@ -558,6 +558,22 @@ input {
   min-width: 6rem;
 }
 
+#needs th[scope='row'] {
+  min-width: 14rem;
+  max-width: 23rem;
+  white-space: normal;
+  text-align: left;
+  font-weight: 400;
+}
+
+#needs th details {
+  margin-top: 5px;
+}
+
+#needs th details p {
+  margin-block: 6px;
+}
+
 .filters label {
   min-width: 0;
 }
