@@ -181,7 +181,7 @@ function buildDetails(p, builds, showMac = false) {
     builds.length === 1
       ? builds[0].name + ' · ' + builds[0].version
       : builds.length + ' reviewed Mac builds'
-  return `<details class="builds"><summary>${label}</summary><ul>${builds.map((b) => `<li>${showMac ? macNames[b.mac] + ' · ' : ''}${b.name} · ${b.version}${b.minimum ? ' · macOS ' + b.minimum + '+' : ''} · ${b.runtime || 'No Docker or VirtualBox listed'}</li>`).join('')}</ul><a href="${p.applications.url}">Application source ↗</a> · Checked ${p.applications.reviewed}</details>`
+  return `<details class="builds"><summary>${label}</summary><ul>${builds.map((b) => `<li>${showMac ? macNames[b.mac] + ' · ' : ''}${b.name} · ${b.version}${b.minimum ? ' · macOS ' + b.minimum + '+' : ''}${b.memoryGB ? ' · ' + b.memoryGB + ' GB listed RAM' : ''} · ${b.runtime || 'No Docker or VirtualBox listed'}</li>`).join('')}</ul><a href="${p.applications.url}">Application source ↗</a>${p.applications.requirementsSource ? ' · <a href="' + p.applications.requirementsSource + '">Requirements source ↗</a>' : ''} · Checked ${p.applications.reviewed}</details>`
 }
 function table(list, hardware = false, system = '', setup = 'all', valueProfile = null) {
   return `<div class="scroll" tabindex="0" role="region" aria-label="Project activity"><table><thead><tr>${['Project', 'Research field', 'Work / status', 'Tasks ready', 'In progress', 'Hosts¹'].map((t) => '<th>' + t + '</th>').join('')}</tr></thead><tbody>${list.map((p) => `<tr><td>${entry(p)}${Object.hasOwn(macNames, system) ? buildDetails(p, buildsFor(p, system, setup)) : ''}${hardware ? '<div class="hardware">' + typeNames[processor(p)] + '</div>' : ''}${valueProfile ? '<div>Value · ' + scoreLabel(p, valueProfile) + '</div>' + noticeLine(p) : ''}</td><td>${dot(colors[categories.findIndex(([c]) => c === p.category) % colors.length])} ${p.category}</td><td><span class="pill ${p.data?.ready ? 'yes' : ''}">● ${status(p)}</span></td><td>${num(p.data?.ready)}</td><td>${num(p.data?.running)}</td><td>${num(p.data?.hosts)}</td></tr>`).join('')}</tbody></table></div><footer>¹ Computers with recent credit. A dash indicates unavailable data. ${list.length} projects shown.</footer>`
@@ -195,6 +195,12 @@ const filter = `<div class="filters"><input type="search" placeholder="Search pr
     '',
   )}</select><select id="state" aria-label="Work status"><option value="">All statuses</option>${opts([...new Set(projects.map(status))])}</select><select id="min-value" aria-label="Value filter">${valueFilterOptions}</select><select id="sort" aria-label="Sort by">${opts(['Name', 'Tasks ready', 'In progress', 'Hosts'])}${valueSortOptions}</select></div>`
 const events = [
+  [
+    2026,
+    'amicablenumbers',
+    'The completed search up to 10²¹ found 4,810,863 twenty-one-digit amicable numbers, of which 4,661,814 were found by BOINC volunteers. A new search up to 10²² was announced in November.',
+    'https://sech.me/boinc/Amicable/old_news.php',
+  ],
   [
     2024,
     'gimps',

@@ -22,10 +22,32 @@
     "platform": "BOINC",
     "source": "https://boinc.berkeley.edu/projects.php",
     "hardware": {
-      "checked": "2026-12-28",
+      "checked": "2026-12-31",
       "cpu": true,
       "gpu": true,
-      "mac": ["apple", "intel"]
+      "mac": ["apple", "intel"],
+      "source": "https://sech.me/boinc/Amicable/apps.php?app_id=6",
+      "note": "The December 2026 search includes native Apple silicon CPU and GPU versions. The reviewed builds are the CPU versions."
+    },
+    "applications": {
+      "reviewed": "2026-12-31",
+      "url": "https://sech.me/boinc/Amicable/apps.php?app_id=6",
+      "builds": [
+        {
+          "mac": "apple",
+          "name": "Amicable Numbers up to 10^22 (multithreaded CPU)",
+          "version": "2612.02",
+          "memoryGB": 3.5
+        },
+        {
+          "mac": "intel",
+          "name": "Amicable Numbers up to 10^22 (multithreaded CPU)",
+          "version": "2612.02",
+          "minimum": "10.13",
+          "memoryGB": 3.5
+        }
+      ],
+      "requirementsSource": "https://sech.me/boinc/Amicable/old_news.php"
     }
   },
   {
@@ -392,7 +414,7 @@
   },
   {
     "name": "LODA",
-    "url": "https://boinc.loda-lang.org/loda/",
+    "url": "https://github.com/loda-lang/loda-programs",
     "sponsor": "Independent",
     "systems": ["Microsoft Windows", "Mac OS", "Linux on Intel", "Linux on ARM", "Raspberry Pi"],
     "id": "loda",
@@ -400,16 +422,18 @@
     "category": "Mathematics",
     "summary": "Find algorithms for integer sequences",
     "platform": "BOINC",
-    "source": "https://boinc.berkeley.edu/projects.php",
+    "source": "https://www.boincsynergy.ca/wiki/LODA",
     "hardware": {
       "checked": "2026-12-28",
       "cpu": true,
       "gpu": false,
       "mac": ["apple", "intel"],
-      "note": "The project announced its shutdown. Historical platform listings are retained.",
-      "source": "https://boinc.loda-lang.org/loda/forum_thread.php?id=156"
+      "note": "The former BOINC site redirects to unrelated content. The shutdown year is reported by BOINC Synergy, and the preserved program repository is still available.",
+      "source": "https://www.boincsynergy.ca/wiki/LODA"
     },
-    "state": "Archived"
+    "state": "Archived",
+    "end": 2026,
+    "dateSource": "https://www.boincsynergy.ca/wiki/LODA"
   },
   {
     "name": "Milkyway@home",
@@ -515,10 +539,28 @@
     "start": 2011,
     "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
     "hardware": {
-      "checked": "2026-12-28",
+      "checked": "2026-12-31",
       "cpu": true,
       "gpu": true,
-      "mac": ["apple", "intel"]
+      "mac": ["apple", "intel"],
+      "source": "https://numberfields.asu.edu/NumberFields/apps.php"
+    },
+    "applications": {
+      "reviewed": "2026-12-31",
+      "url": "https://numberfields.asu.edu/NumberFields/apps.php",
+      "builds": [
+        {
+          "mac": "apple",
+          "name": "Decics - Passiflora",
+          "version": "0.70"
+        },
+        {
+          "mac": "intel",
+          "name": "Decics - Passiflora",
+          "version": "0.70",
+          "minimum": "12.0"
+        }
+      ]
     }
   },
   {
@@ -630,10 +672,23 @@
     "platform": "BOINC",
     "source": "https://boinc.berkeley.edu/projects.php",
     "hardware": {
-      "checked": "2026-12-28",
+      "checked": "2026-12-31",
       "cpu": true,
       "gpu": false,
-      "mac": ["apple"]
+      "mac": ["apple"],
+      "source": "https://rnma.xyz/boinc/apps.php",
+      "note": "Only the blind delta algorithm is listed for macOS ARM in the reviewed catalog. Current task supply has not been verified."
+    },
+    "applications": {
+      "reviewed": "2026-12-31",
+      "url": "https://rnma.xyz/boinc/apps.php",
+      "builds": [
+        {
+          "mac": "apple",
+          "name": "blind delta algorithm",
+          "version": "1.03"
+        }
+      ]
     }
   },
   {
@@ -752,10 +807,12 @@
     "start": 2020,
     "dateSource": "https://en.wikipedia.org/w/index.php?oldid=1393645635",
     "hardware": {
-      "checked": "2026-12-28",
+      "checked": "2026-12-31",
       "cpu": true,
       "gpu": false,
-      "mac": []
+      "mac": [],
+      "source": "https://www.sidock.si/sidock/apps.php",
+      "note": "The current CurieMarieDock 1.00 catalog lists Windows and Linux CPU builds. No macOS version is listed."
     },
     "evidence": {
       "start": {
@@ -824,12 +881,28 @@
       }
     },
     "hardware": {
-      "checked": "2026-12-28",
+      "checked": "2026-12-31",
       "cpu": true,
       "gpu": true,
       "mac": ["intel"],
       "source": "https://www.worldcommunitygrid.org/boinc/apps.php",
-      "note": "The application catalog lists GPU work for some campaigns. Availability varies by campaign."
+      "note": "Mapping Cancer Markers and Africa Rainfall Project list Intel CPU versions. The catalog also lists Intel Mac GPU builds for OpenPandemics. Native Apple silicon versions are not listed."
+    },
+    "applications": {
+      "reviewed": "2026-12-31",
+      "url": "https://www.worldcommunitygrid.org/boinc/apps.php",
+      "builds": [
+        {
+          "mac": "intel",
+          "name": "Mapping Cancer Markers",
+          "version": "7.61"
+        },
+        {
+          "mac": "intel",
+          "name": "Africa Rainfall Project",
+          "version": "7.32"
+        }
+      ]
     }
   },
   {
@@ -871,10 +944,36 @@
     "platform": "BOINC",
     "source": "https://boinc.berkeley.edu/projects.php",
     "hardware": {
-      "checked": "2026-12-28",
+      "checked": "2026-12-31",
       "cpu": true,
       "gpu": false,
-      "mac": ["intel"]
+      "mac": ["intel"],
+      "source": "https://www.rechenkraft.net/yoyo/apps.php"
+    },
+    "applications": {
+      "reviewed": "2026-12-31",
+      "url": "https://www.rechenkraft.net/yoyo/apps.php",
+      "builds": [
+        {
+          "mac": "intel",
+          "name": "ecm",
+          "version": "705.02",
+          "minimum": "10.5"
+        },
+        {
+          "mac": "intel",
+          "name": "ecm P2",
+          "version": "705.02",
+          "minimum": "10.5"
+        },
+        {
+          "mac": "intel",
+          "name": "ecm P2 (20 GB RAM)",
+          "version": "705.01",
+          "minimum": "10.5",
+          "memoryGB": 20
+        }
+      ]
     }
   },
   {

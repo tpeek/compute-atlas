@@ -275,8 +275,9 @@ test('Mac applications show reviewed versions and filter by runtime', async ({ p
   await page.getByLabel('Mac application').selectOption('standard')
   await expect(results).not.toContainText('BOINC Central')
   await expect(results).toContainText('DENIS@Home')
-  await results.locator('summary').first().click()
-  await expect(results.getByText('Application source', { exact: false })).toBeVisible()
+  const denis = results.locator('tr').filter({ hasText: 'DENIS@Home' })
+  await denis.locator('summary').click()
+  await expect(denis.getByText('Application source', { exact: false })).toBeVisible()
   await expect(page.locator('#finder-link')).toHaveAttribute('href', /setup=standard/)
   await page.reload()
   await expect(page.locator('#setup')).toHaveValue('standard')
@@ -504,4 +505,39 @@ test('compute needs displays dated evidence and sampled queue coverage without a
   await page.locator('#matches').getByText('Reported pause · 2026-03-19').click()
   await expect(page.locator('#needs-filter')).toHaveValue('notices')
   await expect(page.locator('#need-denishome')).toContainText('Reported pause')
+})
+
+test('expanded Mac application reviews show CPU builds, memory and source evidence', async ({
+  page,
+}) => {
+  await page.goto('/?view=Find+My+Project&system=apple&priority=only&setup=standard')
+  await expect(page.locator('#matches')).toContainText('Ramanujan Machine')
+  const ramanujan = page.locator('#matches tr').filter({ hasText: 'Ramanujan Machine' })
+  await expect(ramanujan).toContainText('blind delta algorithm · 1.03')
+  await expect(page.locator('#matches')).not.toContainText('LODA')
+  await page.goto('/?view=Find+My+Project&system=intel&priority=only&setup=standard')
+  const yoyo = page.locator('#matches tr').filter({ hasText: 'Yoyo@home' })
+  await yoyo.locator('summary').click()
+  await expect(yoyo).toContainText('20 GB listed RAM')
+  await expect(yoyo).toContainText('macOS 10.5+')
+  await page.goto('/?id=worldcommunitygrid')
+  await page.locator('main details.builds summary').click()
+  await expect(page.locator('main')).toContainText('Mapping Cancer Markers · 7.61')
+  await expect(page.locator('main')).toContainText('Africa Rainfall Project · 7.32')
+  await page.goto('/?id=amicablenumbers')
+  await page.locator('main details.builds summary').click()
+  await expect(page.locator('main')).toContainText('3.5 GB listed RAM')
+  await expect(page.locator('main')).toContainText('4,661,814')
+  await expect(page.getByText('Requirements source ↗')).toHaveAttribute(
+    'href',
+    'https://sech.me/boinc/Amicable/old_news.php',
+  )
+  await page.goto('/?id=sidockhome')
+  await expect(page.locator('main')).toContainText('No macOS version is listed.')
+  await page.goto('/?id=loda')
+  await expect(page.getByText('Project website ↗')).toHaveAttribute(
+    'href',
+    'https://github.com/loda-lang/loda-programs',
+  )
+  await expect(page.getByText('Provisional date ↗')).toBeVisible()
 })

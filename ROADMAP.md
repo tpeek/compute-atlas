@@ -35,3 +35,5 @@ SheepIt has daily independent dashboard observations and a rolling source archiv
 Project value preferences now include goal priorities, individually reviewed purpose statements, evidence links, and optional project-level overrides shared with the finder. Continue reviewing mission and evidence coverage, and collect documented resource needs for assessing marginal contribution.
 
 Compute Needs now compares sampled 7-, 30- and 90-day queue availability with six dated project notices. Continue reviewing explicit resource requests and evidence of their current applicability before assigning shortage ratings.
+
+Five additional Mac application catalogs have been reviewed, including high-value health campaigns on Intel Macs and a native Apple silicon Ramanujan Machine CPU application. Record source-listed RAM requirements where published. Review remaining app-level queue and hardware requirements before allocating machines. Retired LODA links have been replaced with its preserved repository.
