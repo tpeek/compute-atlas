@@ -22,6 +22,17 @@ def folding(body):
               for i, key in enumerate(("amd", "nvidia", "cpus", "cores"), 1)}
     if not sum(values.values()):
         raise ValueError("empty activity")
+    # Aggregate only the published OS rows. Missing platforms remain unknown.
+    groups = {"windows": {"win64", "windows"}, "linux": {"linux"}, "mac": {"macosx"}}
+    known = set().union(*groups.values())
+    for platform, aliases in groups.items():
+        matching = [row for row in rows if row[0].casefold() in aliases]
+        if matching:
+            values[platform + "Cpus"] = sum(row[3] for row in matching)
+            values[platform + "Cores"] = sum(row[4] for row in matching)
+    other = [row for row in rows if row[0].casefold() not in known]
+    values["otherCpus"] = sum(row[3] for row in other)
+    values["otherCores"] = sum(row[4] for row in other)
     return values
 
 
@@ -101,6 +112,8 @@ SOURCES = {
     "grantnet": ("https://chess.grantnet.us/index/", openbench),
     "leelachesszero": ("https://training.lczero.org/", leela),
     "folding": ("https://api.foldingathome.org/os?days=7", folding),
+    "folding1": ("https://api.foldingathome.org/os?days=1", folding),
+    "folding50": ("https://api.foldingathome.org/os?days=50", folding),
     "gimps": ("https://www.mersenne.org/PrimeNet/", gimps),
 }
 
@@ -110,7 +123,10 @@ def daily(history, fetch, now):
     for key, (url, parse) in SOURCES.items():
         last = next((h.get("networks", {}).get(key) for h in reversed(history)
                      if key in h.get("networks", {})), None)
-        if last and last["time"][:10] == now()[:10]:
+        # Refresh the seven-day report once if a same-day legacy record has
+        # totals only. Failed checks still respect the daily request limit.
+        legacy_folding = key == "folding" and last and not last.get("error") and "otherCpus" not in last
+        if last and last["time"][:10] == now()[:10] and not legacy_folding:
             continue
         try:
             data = parse(fetch(url))

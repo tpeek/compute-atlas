@@ -575,3 +575,48 @@ test('lifecycle evidence distinguishes development, registration and operational
   await expect(register.getByRole('link', { name: 'CAS@home', exact: true })).toHaveCount(1)
   await expect(register.getByRole('link', { name: 'RNA World', exact: true })).toHaveCount(0)
 })
+
+test('Folding platform reports and historical metrics preserve overlapping windows', async ({
+  page,
+}) => {
+  const stamp = new Date().toISOString()
+  const row = (macCpus, url) => ({
+    time: stamp,
+    url,
+    macCpus,
+    macCores: macCpus * 2,
+    cpus: macCpus + 5,
+    cores: macCpus * 2 + 10,
+    otherCpus: 0,
+  })
+  await page.route('**/history.json', (route) =>
+    route.fulfill({
+      json: [
+        {
+          time: stamp,
+          results: {},
+          networks: {
+            folding1: row(2, 'https://api.foldingathome.org/os?days=1'),
+            folding: row(5, 'https://api.foldingathome.org/os?days=7'),
+            folding50: row(20, 'https://api.foldingathome.org/os?days=50'),
+          },
+        },
+      ],
+    }),
+  )
+  await page.goto('/?id=folding#folding-platforms')
+  const root = page.locator('#folding-platforms')
+  await expect(
+    root
+      .getByRole('row')
+      .filter({ has: page.getByRole('rowheader', { name: 'macOS CPUs', exact: true }) })
+      .locator('td'),
+  ).toHaveText(['2', '5', '20'])
+  await page.goto('/?view=Historical+Trends&project=folding')
+  await page.locator('#metric').selectOption('folding1-macCpus')
+  await expect(page.locator('#plot h2')).toContainText('macOS CPUs · 1-day activity')
+  await expect(page.locator('#plot tbody tr').last().locator('td').last()).toHaveText('2')
+  await page.locator('#metric').selectOption('folding50-macCpus')
+  await expect(page.locator('#plot h2')).toContainText('macOS CPUs · 50-day activity')
+  await expect(page.locator('#plot tbody tr').last().locator('td').last()).toHaveText('20')
+})

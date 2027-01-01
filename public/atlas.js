@@ -2,6 +2,7 @@ import { dailyReport, comparison } from './daily.js'
 import { buildsFor, processor, typeNames, macNames, shortlist } from './hardware.js'
 import { annualArchive, archiveInfo, buckets, sourceChart } from './archive.js'
 import { series, freshReport } from './series.js'
+import { foldingMeasures, foldingSeries, foldingPlatformPanel } from './folding-platforms.js'
 import { noticeLine, needsContent, setupNeeds } from './needs.js'
 import {
   readProfile,
@@ -317,6 +318,7 @@ function measures(p) {
     return {
       ...(p.id === 'gimps' ? primeMetrics : {}),
       ...(networkMetrics[p.id] || (p.monitor ? queueMetrics : {})),
+      ...(p.id === 'folding' ? foldingMeasures : {}),
       archive: archiveInfo[p.id][0] + ' · archive',
     }
   return networkMetrics[p.id] || queueMetrics
@@ -327,10 +329,11 @@ function trend(p, days = 7, key = 'ready') {
   const daily = key in primeMetrics
   const timeLabel = (t) => (daily ? new Date(t).toISOString().slice(0, 10) : fmt(t))
   const now = daily ? Math.floor(Date.now() / 86400000) * 86400000 : Date.now()
+  const foldingMetric = p.id === 'folding' ? foldingSeries[key] : undefined
   const { display, points, attempts, failures, change, available } = series(
     daily ? dailyHistory : historyLog,
-    p.id,
-    key,
+    foldingMetric?.source || p.id,
+    foldingMetric?.key || key,
     independent,
     days,
     now,
@@ -458,7 +461,7 @@ function networkPanel(p) {
      ? Object.entries(networkMetrics[p.id])
          .map(([k, label]) => `<div class="row">${label}<b>${num(d[k])}</b></div>`)
          .join('') +
-       `<footer>${d.observed ? 'Observed ' + fmt(d.observed) + ' · ' : ''}Retrieved ${fmt(d.time)} · <a href="${d.url}">Source ↗</a></footer>`
+       `<footer>${d.observed ? 'Observed ' + fmt(d.observed) + ' · ' : ''}Retrieved ${fmt(d.time)} · <a href="${d.url}">Source ↗</a>${p.id === 'folding' ? ' · <a href="?id=folding#folding-platforms">CPU platform activity →</a>' : ''}</footer>`
      : ''
  }</section>`
 }
@@ -584,7 +587,7 @@ function frameHistory(p) {
 function detail(p) {
   let d = p.last
   return `<section><h2>${p.category} · ${p.platform}</h2><p>${p.summary}.<br>${p.sponsor || ''}</p><p>Lifecycle · ${p.state || 'Unknown'}<br>Listed support · ${p.systems.join(', ') || 'Unknown'}</p>${hardwareNote(p)}${buildDetails(p, p.applications?.builds || [], true)}${p.id === 'worldcommunitygrid' ? '<p>Campaigns include <a href="https://www.worldcommunitygrid.org/about_us/article.s?articleId=711">Help Stop TB</a> and <a href="https://worldcommunitygrid.org/research/cep2/researchers.s">Clean Energy Project 2</a>.</p>' : ''}<a href="${p.source}">Registry source ↗</a>${p.url ? ' · <a href="' + p.url + '">Project website ↗</a>' : ''}${recordDates(p)}${archiveInfo[p.id] ? '<p>Historical records · ' + archiveLink(p) + '</p>' : ''}${!p.state && p.platform === 'BOINC' ? '<p>To participate, <a href="https://boinc.berkeley.edu/download.php">install BOINC</a>, choose Add project and confirm current requirements on the project website.</p>' : ''}</section>
-${detailContent(p, readProfile(), events)}${noticeLine(p, true)}${p.milestones ? networkPanel(p) + trend(p, 30, 'clients') + sourceChart(p.id, archives[p.id], '') + frameHistory(p) : archiveInfo[p.id] && !p.monitor && !networkMetrics[p.id] ? sourceChart(p.id, archives[p.id], '') : networkMetrics[p.id] ? networkPanel(p) + trend(p, 30, Object.keys(measures(p))[0]) : p.monitor ? `<section><h2>Work status · ${status(p)}</h2>${d ? `<p>${d.observed ? 'Task data ' + fmt(d.observed) + ' · ' : ''}Retrieved ${fmt(d.time)}</p>${['Tasks ready', 'In progress', 'Accounts with recent credit', 'Hosts with recent credit', 'Reported GFLOPS (estimate)', 'Work units awaiting validation', 'Work units awaiting assimilation'].map((t, i) => `<div class="row">${t}<b>${num(d[['ready', 'running', 'users', 'hosts', 'gflops', 'validation', 'assimilation'][i]])}</b></div>`).join('')}<a href="${d.url}">Server report ↗</a>` : 'No validated sample.'}${typeof latest?.results?.[p.id] === 'string' ? '<p>Latest check unsuccessful. Service availability unknown.</p>' : ''}</section>${trend(p)}` : '<section><h2>Observations</h2><p>Automated work telemetry is not available for this project.</p></section>'}${feed(events.filter((e) => e[1] === p.id))}`
+${detailContent(p, readProfile(), events)}${noticeLine(p, true)}${p.milestones ? networkPanel(p) + trend(p, 30, 'clients') + sourceChart(p.id, archives[p.id], '') + frameHistory(p) : archiveInfo[p.id] && !p.monitor && !networkMetrics[p.id] ? sourceChart(p.id, archives[p.id], '') : networkMetrics[p.id] ? networkPanel(p) + trend(p, 30, p.id === 'folding' ? 'cpus' : Object.keys(measures(p))[0]) + (p.id === 'folding' ? foldingPlatformPanel(historyLog) : '') : p.monitor ? `<section><h2>Work status · ${status(p)}</h2>${d ? `<p>${d.observed ? 'Task data ' + fmt(d.observed) + ' · ' : ''}Retrieved ${fmt(d.time)}</p>${['Tasks ready', 'In progress', 'Accounts with recent credit', 'Hosts with recent credit', 'Reported GFLOPS (estimate)', 'Work units awaiting validation', 'Work units awaiting assimilation'].map((t, i) => `<div class="row">${t}<b>${num(d[['ready', 'running', 'users', 'hosts', 'gflops', 'validation', 'assimilation'][i]])}</b></div>`).join('')}<a href="${d.url}">Server report ↗</a>` : 'No validated sample.'}${typeof latest?.results?.[p.id] === 'string' ? '<p>Latest check unsuccessful. Service availability unknown.</p>' : ''}</section>${trend(p)}` : '<section><h2>Observations</h2><p>Automated work telemetry is not available for this project.</p></section>'}${feed(events.filter((e) => e[1] === p.id))}`
 }
 const directory = `<section>${filter}<div id="rows"></div></section>`
 const finder = `<section><h2>Hardware & interests</h2>${finderOptions}</section><section id="power"><h2>Electricity estimate</h2>
@@ -674,7 +677,7 @@ $('main').innerHTML =
         feed(events),
         finder,
         directory,
-        `<section><h2>Coverage</h2><p>${projects.length} selected records, including ${projects.filter((p) => p.monitor).length} monitored BOINC endpoints and ${Object.keys(networkMetrics).length} independent sources. ${observed.length} have readings under three hours old. This is a partial census. Campaigns and applications stay with their parent. Primary records link to project or institutional evidence for a specific event. Other dates from community directories remain provisional. Archived records may resume. The BOINC directory indicates listed support, not current activity.</p><p>Ready counts tasks available for dispatch, not remaining science. In progress counts dispatched tasks. Accounts and hosts may overlap. Unique volunteers and comparable global throughput are unknown. A failed check does not prove an outage.</p><p>Independent network activity uses separate source windows of one day (Leela and KataGo) or seven days (GIMPS and Folding@home). Grantnet and SheepIt report snapshots at retrieval. Numbers from different networks are never added. Automated server reports have moderate confidence. Stale readings are excluded from totals. Project pages retain the last successful sample. Dates use UTC.</p><a href="projects.json">Directory JSON</a> · <a href="history.json">Observation log JSON</a> · <a href="https://github.com/tpeek/compute-atlas/issues/new">Submit a correction ↗</a></section>`,
+        `<section><h2>Coverage</h2><p>${projects.length} selected records, including ${projects.filter((p) => p.monitor).length} monitored BOINC endpoints and ${Object.keys(networkMetrics).length} independent projects. ${observed.length} have readings under three hours old. This is a partial census. Campaigns and applications stay with their parent. Primary records link to project or institutional evidence for a specific event. Other dates from community directories remain provisional. Archived records may resume. The BOINC directory indicates listed support, not current activity.</p><p>Ready counts tasks available for dispatch, not remaining science. In progress counts dispatched tasks. Accounts and hosts may overlap. Unique volunteers and comparable global throughput are unknown. A failed check does not prove an outage.</p><p>Independent network activity uses separate source windows of one day (Leela and KataGo) or seven days (GIMPS and Folding@home). Folding@home also reports CPU platform counts over separate one- and fifty-day windows. Grantnet and SheepIt report snapshots at retrieval. Numbers from different networks are never added. Automated server reports have moderate confidence. Stale readings are excluded from totals. Project pages retain the last successful sample. Dates use UTC.</p><a href="projects.json">Directory JSON</a> · <a href="history.json">Observation log JSON</a> · <a href="https://github.com/tpeek/compute-atlas/issues/new">Submit a correction ↗</a></section>`,
       ][page])
 function update() {
   if ($('#rows')) {
