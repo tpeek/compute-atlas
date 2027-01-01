@@ -88,3 +88,23 @@ class Networks(unittest.TestCase):
                 sheepit(json.dumps(dict(body, total_frames_rendered=bad)))
         with self.assertRaises(ValueError):
             sheepit(json.dumps(dict(body, frames_per_hour=float("inf"))))
+
+    def test_folding_platform_counts_and_legacy_upgrade(self):
+        rows = [self.os[0], ["Win64", 2, 1, 10, 20, 0, 0],
+                ["Windows", 0, 1, 4, 8, 0, 0], ["macOSX", 0, 0, 3, 6, 0, 0],
+                ["Linux", 1, 2, 5, 10, 0, 0], ["Other", 0, 0, 1, 2, 0, 0]]
+        body=json.dumps(rows)
+        data=folding(body)
+        self.assertEqual(data["windowsCpus"],14)
+        self.assertEqual(data["macCores"],6)
+        self.assertEqual(data["linuxCpus"],5)
+        self.assertEqual(data["otherCpus"],1)
+        self.assertEqual(data["cpus"],23)
+        self.assertNotIn("macCpus",folding(json.dumps(self.os)))
+        now=lambda:"2027-01-01T01:00:00+00:00"
+        old={"networks":{"folding":{"time":now(),"cpus":20}}}
+        reports=daily([old], lambda url:body if "foldingathome" in url else "",now)
+        self.assertEqual(reports["folding"]["macCpus"],3)
+        self.assertEqual(reports["folding1"]["url"],"https://api.foldingathome.org/os?days=1")
+        self.assertEqual(reports["folding50"]["url"],"https://api.foldingathome.org/os?days=50")
+        self.assertEqual(daily([dict(networks=reports)],None,now),{})

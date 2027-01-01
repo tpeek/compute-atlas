@@ -7,6 +7,7 @@ for (const path of [
   '/?view=Historical+Trends&archive=ripeatlas',
   '/?id=leelazero',
   '/?id=sheepit',
+  '/?id=folding#folding-platforms',
   '/?view=Scientific+Impact',
   '/?view=Compute+Needs',
   '/?view=Historical+Trends&archive=gimps',
