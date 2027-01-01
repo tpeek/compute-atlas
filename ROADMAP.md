@@ -37,3 +37,5 @@ Project value preferences now include goal priorities, individually reviewed pur
 Compute Needs now compares sampled 7-, 30- and 90-day queue availability with six dated project notices. Continue reviewing explicit resource requests and evidence of their current applicability before assigning shortage ratings.
 
 Five additional Mac application catalogs have been reviewed, including high-value health campaigns on Intel Macs and a native Apple silicon Ramanujan Machine CPU application. Record source-listed RAM requirements where published. Review remaining app-level queue and hardware requirements before allocating machines. Retired LODA links have been replaced with its preserved repository.
+
+The lifecycle index now distinguishes development, testing, registration, operations and dispatch retirement from reported launch and final ending. Five additional project audits add source-specific event dates, and three dated participation reports are preserved.

@@ -541,3 +541,37 @@ test('expanded Mac application reviews show CPU builds, memory and source eviden
   )
   await expect(page.getByText('Provisional date ↗')).toBeVisible()
 })
+
+test('lifecycle evidence distinguishes development, registration and operational launch', async ({
+  page,
+}) => {
+  await page.goto('/?id=cashome')
+  await expect(page.locator('main')).toContainText('Reported launch · 2010-01')
+  await expect(page.locator('main')).toContainText('Testing milestone · 2010-06-13')
+  await expect(page.locator('main')).toContainText('Operations milestone · 2010-10-20')
+  await expect(page.locator('main')).toContainText('2,550 registered users')
+  await page.goto('/?id=rnaworld')
+  await expect(page.locator('main')).toContainText('Development milestone · 2009-05-21')
+  await expect(page.locator('main')).toContainText('Registration milestone · 2010-02-06')
+  await expect(page.getByText('Provisional date ↗')).toBeVisible()
+  await page.goto('/?id=dockinghome')
+  await expect(page.locator('main')).toContainText('Development milestone · 2005')
+  await expect(page.locator('main')).toContainText('New task distribution ended · 2014-04-30')
+  await expect(page.locator('main')).toContainText('Reported end · 2014-05-23')
+  await expect(page.locator('main')).toContainText('6,000 volunteers')
+  await page.goto('/?id=malariacontrolproject')
+  await expect(page.locator('main')).toContainText('Reported launch · 2006-07')
+  await expect(page.locator('main')).toContainText('500 volunteers')
+  await page.goto('/?view=Historical+Trends')
+  const index = page.getByRole('region', { name: 'Primary records' })
+  await expect(index.getByRole('row').filter({ hasText: '2010-10-20' })).toContainText(
+    'Operations milestone',
+  )
+  await expect(index.getByRole('row').filter({ hasText: '2010-02-06' })).toContainText(
+    'Registration milestone',
+  )
+  const register = page.getByRole('region', { name: 'Annual milestones' })
+  await page.getByLabel('Date source').selectOption('primary')
+  await expect(register.getByRole('link', { name: 'CAS@home', exact: true })).toHaveCount(1)
+  await expect(register.getByRole('link', { name: 'RNA World', exact: true })).toHaveCount(0)
+})

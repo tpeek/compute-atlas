@@ -561,6 +561,20 @@
           "minimum": "12.0"
         }
       ]
+    },
+    "evidence": {
+      "start": {
+        "date": "2011",
+        "url": "https://numberfields.asu.edu/NumberFields/forum_thread.php?id=1&postid=25",
+        "note": "The project administrator reports volunteer work already running in August 2011, confirming the year of launch without establishing an exact day.",
+        "reviewed": "2027-01-01"
+      },
+      "testing": {
+        "date": "2011-08-08",
+        "url": "https://numberfields.asu.edu/NumberFields/old_news.php",
+        "note": "An early project post describes outstanding client issues and preparation for full operation.",
+        "reviewed": "2027-01-01"
+      }
     }
   },
   {
@@ -723,6 +737,20 @@
           "minimum": "10.5"
         }
       ]
+    },
+    "evidence": {
+      "development": {
+        "date": "2009-05-21",
+        "url": "https://www.rnaworld.de/rnaworld/old_news.php",
+        "note": "The project posted its initial server setup announcement. Application testing followed on May 29.",
+        "reviewed": "2027-01-01"
+      },
+      "registration": {
+        "date": "2010-02-06",
+        "url": "https://www.rnaworld.de/rnaworld/old_news.php",
+        "note": "The team announced temporary account registration without invitation codes while testing continued.",
+        "reviewed": "2027-01-01"
+      }
     }
   },
   {
@@ -1243,7 +1271,27 @@
     "systems": [],
     "state": "Archived",
     "sponsor": "Chinese Academy of Sciences",
-    "start": 2010
+    "start": 2010,
+    "evidence": {
+      "start": {
+        "date": "2010-01",
+        "url": "https://www.ihep.cas.cn/xwdt2022/gnxw/hotnews/2010/202105/t20210518_6019403.html",
+        "note": "IHEP dates the formal project launch to January 2010, with CERN participation.",
+        "reviewed": "2027-01-01"
+      },
+      "testing": {
+        "date": "2010-06-13",
+        "url": "https://www.ihep.cas.cn/xwdt2022/gnxw/hotnews/2010/202105/t20210518_6019403.html",
+        "note": "IHEP dates the formal testing start to June 13, following server setup in February.",
+        "reviewed": "2027-01-01"
+      },
+      "operations": {
+        "date": "2010-10-20",
+        "url": "https://www.ihep.cas.cn/xwdt2022/gnxw/hotnews/2010/202105/t20210518_6019403.html",
+        "note": "IHEP reports that the volunteer platform formally entered operation on October 20.",
+        "reviewed": "2027-01-01"
+      }
+    }
   },
   {
     "id": "chess960home",
@@ -1332,6 +1380,24 @@
         "url": "https://docking.gcl.cis.udel.edu/~docking/docking.gcl.cis.udel.edu/community/forum/threada4e9.html?id=336",
         "note": "The retirement notice scheduled the end of result intake for May 23 after dispatch stopped in April.",
         "reviewed": "2026-12-28"
+      },
+      "development": {
+        "date": "2005",
+        "url": "https://lerner.udel.edu/wp-content/uploads/Michela_Taufer_CV.pdf#page=22",
+        "note": "The project lead lists the broader research effort as beginning in 2005. Volunteer alpha operations developed later.",
+        "reviewed": "2027-01-01"
+      },
+      "testing": {
+        "date": "2008-08-12",
+        "url": "https://docking.cis.udel.edu/~docking/docking.cis.udel.edu/community/forum/thread1d56.html?id=323",
+        "note": "The project lead described preparations for beta testing and planned removal of invitation-code requirements.",
+        "reviewed": "2027-01-01"
+      },
+      "dispatchEnd": {
+        "date": "2014-04-30",
+        "url": "https://docking.gcl.cis.udel.edu/~docking/docking.gcl.cis.udel.edu/community/forum/threada4e9.html?id=336",
+        "note": "The retirement announcement specified April 30 as the stop date for distributing new jobs, before closing result intake in May.",
+        "reviewed": "2027-01-01"
       }
     }
   },
@@ -1416,7 +1482,15 @@
     "state": "Archived",
     "sponsor": "Swiss Tropical Institute",
     "start": 2006,
-    "end": 2016
+    "end": 2016,
+    "evidence": {
+      "start": {
+        "date": "2006-07",
+        "url": "https://home.cern/putting-your-computer-to-work-to-fight-against-malaria-in-africa/",
+        "note": "CERN announced the public launch of Africa@home, recruiting volunteers to run MalariaControl.net. An earlier test phase preceded public recruitment.",
+        "reviewed": "2027-01-01"
+      }
+    }
   },
   {
     "id": "mindmodelinghome",

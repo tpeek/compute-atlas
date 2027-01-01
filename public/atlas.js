@@ -234,10 +234,28 @@ const events = [
     '10.1126/science.1195253',
   ],
   [
+    2010,
+    'cashome',
+    'IHEP reported 2,550 registered users at the time of its October 2010 operations announcement.',
+    'https://www.ihep.cas.cn/xwdt2022/gnxw/hotnews/2010/202105/t20210518_6019403.html',
+  ],
+  [
+    2009,
+    'dockinghome',
+    'The University of Delaware reported more than 6,000 volunteers contributing computer time to molecular docking research.',
+    'https://www1.udel.edu/udaily/2009/jun/showcases060809.html',
+  ],
+  [
     2008,
     'ogr25',
     'The exhaustive search confirmed the optimal 25-mark ruler.',
     'https://www.distributed.net/News',
+  ],
+  [
+    2006,
+    'malariacontrolproject',
+    'CERN reported that an initial test with 500 volunteers provided processing time equivalent to about 150 years on one computer before the public launch.',
+    'https://home.cern/putting-your-computer-to-work-to-fight-against-malaria-in-africa/',
   ],
   [
     2005,
@@ -351,9 +369,18 @@ ${
     : 'No measurements in this window.'
 }</section>`
 }
+const eventNames = {
+  development: 'Development milestone',
+  start: 'Reported launch',
+  testing: 'Testing milestone',
+  registration: 'Registration milestone',
+  operations: 'Operations milestone',
+  pause: 'Distribution pause',
+  dispatchEnd: 'New task distribution ended',
+  end: 'Reported end',
+}
 function recordDates(p) {
-  const names = { start: 'Reported launch', end: 'Reported end', pause: 'Distribution pause' }
-  return Object.entries(names)
+  return Object.entries(eventNames)
     .map(([k, label]) => {
       const evidence = p.evidence?.[k]
       if (evidence)
@@ -368,7 +395,7 @@ function evidenceIndex() {
   const rows = projects
     .flatMap((p) => Object.entries(p.evidence || {}).map(([key, e]) => ({ p, key, ...e })))
     .sort((a, b) => b.date.localeCompare(a.date))
-  return `<section><h2>Primary records · ${rows.length} events</h2><p>Dates retain the precision of the source. A distribution pause leaves the scientific project open.</p><div class="scroll" tabindex="0" role="region" aria-label="Primary records"><table><thead><tr><th>Date</th><th>Project</th><th>Event</th></tr></thead><tbody>${rows.map((e) => `<tr><td>${e.date}</td><td>${entry(e.p)}</td><td><a href="${e.url}">${{ start: 'Launch', end: 'End', pause: 'Pause' }[e.key]} ↗</a></td></tr>`).join('')}</tbody></table></div></section>`
+  return `<section><h2>Primary records · ${rows.length} events</h2><p>Dates retain the precision of the source. Development, testing, registration, operations and distribution changes are separate events. Only reported launches and endings contribute to the annual register.</p><div class="scroll" tabindex="0" role="region" aria-label="Primary records"><table><thead><tr><th>Date</th><th>Project</th><th>Event</th></tr></thead><tbody>${rows.map((e) => `<tr><td>${e.date}</td><td>${entry(e.p)}</td><td><a href="${e.url}">${eventNames[e.key]} ↗</a></td></tr>`).join('')}</tbody></table></div></section>`
 }
 
 function chronology(source = 'all') {
