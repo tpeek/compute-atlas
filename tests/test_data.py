@@ -46,11 +46,11 @@ class Data(unittest.TestCase):
         from datetime import date
         for p in json.loads(Path('public/projects.json').read_text()):
             for field, event in p.get('evidence', {}).items():
-                self.assertIn(field, ('start','end','pause'))
+                self.assertIn(field, ('start','end','pause','development','testing','registration','operations','dispatchEnd'))
                 when = event['date']
                 day = date.fromisoformat(when + {4:'-01-01',7:'-01',10:''}[len(when)])
                 self.assertLessEqual(day,date.fromisoformat(event['reviewed']))
-                if field != 'pause':
+                if field in ('start','end'):
                     self.assertEqual(day.year,p[field])
                 self.assertTrue(event['url'].startswith('https://'))
 
